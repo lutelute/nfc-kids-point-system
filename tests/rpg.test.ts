@@ -14,7 +14,7 @@ describe('RPG level & progression engine', () => {
     expect(lv1.level).toBe(1);
     expect(lv1.currentXp).toBe(0);
     expect(lv1.nextLevelXp).toBe(15);
-    expect(lv1.title).toBe('みならい冒険者');
+    expect(lv1.title).toBe('ルーキー');
 
     const lv2 = calculateLevelProgress(15);
     expect(lv2.level).toBe(2);
@@ -23,11 +23,11 @@ describe('RPG level & progression engine', () => {
 
     const lv3 = calculateLevelProgress(40);
     expect(lv3.level).toBe(3);
-    expect(lv3.title).toBe('かけだし勇者');
+    expect(lv3.title).toBe('チャレンジャー');
 
     const lv5 = calculateLevelProgress(120);
     expect(lv5.level).toBe(5);
-    expect(lv5.title).toBe('お手伝いナイト');
+    expect(lv5.title).toBe('スター');
   });
 
   it('computes JST dates and exact 3-day / 7-day boundaries without timezone drift', () => {

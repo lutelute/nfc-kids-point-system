@@ -1,6 +1,6 @@
 import type { KidDashboardStats } from '../../shared/types';
 import { KID_COLOR_PALETTES } from '../lib/theme';
-import { PixelAvatar, PixelCoin, PixelFlame } from './PixelSprites';
+import { BadgeVectorIcon, MemberAvatar, MinimalIcon } from './ModernIcons';
 import { MiniTrendChart } from './RpgCharts';
 
 export function KidCard({
@@ -27,153 +27,138 @@ export function KidCard({
   const isBusy = busyKidId === kid.id;
 
   return (
-    <article className="game-window group flex flex-col p-4 transition-transform duration-100 hover:-translate-y-0.5">
-      {/* Character Status Header */}
+    <article className="card group flex flex-col p-5 transition-colors duration-150 hover:border-[var(--border-strong)]">
+      {/* Header */}
       <button
         type="button"
         onClick={() => onSelect(kid.id)}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+        className="flex w-full cursor-pointer items-start justify-between gap-3 text-left"
       >
-        <div className="flex min-w-0 items-center gap-3">
-          {/* Framed Pixel Portrait */}
-          <div className="relative shrink-0">
-            <div className="game-window-sm flex h-16 w-16 items-center justify-center">
-              <PixelAvatar avatar={kid.avatar} size={46} />
-            </div>
-            <span
-              className={`font-game absolute -right-2 -bottom-2 border-2 border-[var(--win-border)] px-1.5 py-0.5 text-[11px] leading-none font-bold ${palette.tagClass}`}
-            >
-              LV.{kid.level.level}
-            </span>
-          </div>
-
+        <div className="flex min-w-0 items-center gap-3.5">
+          <MemberAvatar avatar={kid.avatar} color={kid.color} size={46} />
           <div className="min-w-0">
-            <div className="font-game flex items-center gap-1.5 text-xl font-bold">
-              <span className="text-[#d97706] opacity-0 transition-opacity group-hover:opacity-100 dark:text-[#fde047]">
-                ▶
+            <div className="flex items-center gap-1.5">
+              <h3 className="truncate text-lg font-bold tracking-tight">{kid.name}</h3>
+              <span className="text-[var(--text-faint)] transition-transform group-hover:translate-x-0.5">
+                <MinimalIcon name="chevronRight" size={15} />
               </span>
-              <span className="truncate">{kid.name}</span>
             </div>
-            <div className={`font-game text-xs font-bold ${palette.accentText}`}>
-              {kid.level.title}
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+              <span className="font-display font-semibold" style={{ color: palette.hex }}>
+                LV.{String(kid.level.level).padStart(2, '0')}
+              </span>
+              <span>{kid.level.title}</span>
+              {kid.streakDays >= 2 && (
+                <span className="inline-flex items-center gap-0.5 font-semibold text-amber-500">
+                  <BadgeVectorIcon icon="streak" size={12} />
+                  {kid.streakDays}日連続
+                </span>
+              )}
             </div>
-            {kid.streakDays >= 2 && (
-              <div className="font-game mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#c2410c] dark:text-[#fdba74]">
-                <PixelFlame size={14} />
-                {kid.streakDays}日れんぞく
-              </div>
-            )}
           </div>
         </div>
 
-        {/* Gold Coin Counter */}
-        <div className="game-window-sm shrink-0 px-2.5 py-1.5 text-right">
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">もちコイン</div>
-          <div className="font-game tabular-nums mt-0.5 flex items-center justify-end gap-1.5 text-xl font-bold text-[#b45309] dark:text-[#fde047]">
-            <PixelCoin size={18} />
-            <span>{kid.balance}</span>
-            <span className="text-xs">G</span>
+        {/* Usable Balance */}
+        <div className="shrink-0 text-right">
+          <div className="text-[11px] font-medium text-[var(--text-muted)]">使える残高</div>
+          <div className="font-display mt-0.5 text-2xl leading-none font-bold">
+            {kid.balance}
+            <span className="ml-0.5 text-xs font-medium text-[var(--text-muted)]">pt</span>
           </div>
         </div>
       </button>
 
-      {/* Segmented Retro EXP Gauge */}
-      <div className="mt-4">
-        <div className="font-game mb-1 flex items-center justify-between text-xs font-bold">
-          <span>
-            EXP {kid.level.currentXp} / {kid.level.nextLevelXp}
+      {/* Precision XP Progress */}
+      <div className="mt-5">
+        <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]">
+          <span className="font-display">
+            XP {kid.level.currentXp} / {kid.level.nextLevelXp}
           </span>
-          <span className="tabular-nums text-[var(--ink-sub)]">
-            つぎまで {kid.level.nextLevelXp - kid.level.currentXp}
-          </span>
+          <span className="tabular-nums">次のレベルまであと {kid.level.nextLevelXp - kid.level.currentXp} pt</span>
         </div>
-        <div className="exp-track">
+        <div className="progress-track">
           <div
-            className="exp-fill"
+            className="progress-fill"
             style={{
               width: `${Math.max(4, kid.level.progressPercent)}%`,
-              backgroundColor: palette.barColor,
+              backgroundColor: palette.hex,
             }}
           />
         </div>
       </div>
 
-      {/* Classic Unified 4-Column RPG Stat Table */}
-      <div className="game-window-sm mt-3.5 grid grid-cols-4 divide-x-2 divide-[var(--win-inner)] text-center">
-        <div className="px-1 py-2">
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">きょう</div>
-          <div className="font-game tabular-nums text-lg font-bold text-[#c81e30] dark:text-[#fda4af]">
-            {kid.todayPoints}
+      {/* Clean Hairline Metrics Row */}
+      <div className="mt-5 grid grid-cols-4 border-y border-[var(--border)] py-3 text-center">
+        <div>
+          <div className="text-[10px] font-medium text-[var(--text-muted)]">きょう</div>
+          <div className="font-display mt-0.5 text-base font-bold">
+            {kid.todayPoints > 0 ? `+${kid.todayPoints}` : '0'}
           </div>
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">{kid.todayCount}かい</div>
         </div>
-        <div className="px-1 py-2">
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">きのう</div>
-          <div className="font-game tabular-nums text-lg font-bold text-[#b45309] dark:text-[#fde047]">
+        <div className="border-l border-[var(--border)]">
+          <div className="text-[10px] font-medium text-[var(--text-muted)]">きのう</div>
+          <div className="font-display mt-0.5 text-base font-bold text-[var(--text-muted)]">
             {kid.yesterdayPoints}
           </div>
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">{kid.yesterdayCount}かい</div>
         </div>
-        <div className="px-1 py-2">
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">7日間</div>
-          <div className="font-game tabular-nums text-lg font-bold text-[#0369a1] dark:text-[#7dd3fc]">
+        <div className="border-l border-[var(--border)]">
+          <div className="text-[10px] font-medium text-[var(--text-muted)]">7日間</div>
+          <div className="font-display mt-0.5 text-base font-bold text-[var(--text-muted)]">
             {kid.sevenDaysPoints}
           </div>
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">{kid.sevenDaysCount}かい</div>
         </div>
-        <div className="px-1 py-2">
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">るいけい</div>
-          <div className="font-game tabular-nums text-lg font-bold">
+        <div className="border-l border-[var(--border)]">
+          <div className="text-[10px] font-medium text-[var(--text-muted)]">累計</div>
+          <div className="font-display mt-0.5 text-base font-bold text-[var(--text-muted)]">
             {kid.totalEarned}
           </div>
-          <div className="font-game text-[10px] text-[var(--ink-sub)]">{kid.totalCount}かい</div>
         </div>
       </div>
 
-      {/* Earned Badges Strip */}
+      {/* Minimal Sparkline */}
+      <button
+        type="button"
+        onClick={() => onSelect(kid.id)}
+        className="mt-4 block w-full cursor-pointer text-left"
+        aria-label={`${kid.name}の詳細を見る`}
+      >
+        <MiniTrendChart series={kid.recentDaily} color={kid.color} todayDate={todayDate} isDark={isDark} />
+      </button>
+
+      {/* Subtle Badge Footer (single crisp row) */}
       {unlockedBadges.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {unlockedBadges.slice(0, 4).map((b) => (
+        <div className="mt-3 flex items-center gap-1.5 overflow-hidden text-[11px] text-[var(--text-muted)]">
+          {unlockedBadges.slice(0, 2).map((b) => (
             <span
               key={b.id}
-              title={`${b.name}: ${b.description}`}
-              className="game-window-sm font-game inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold"
+              className="card-subtle inline-flex shrink-0 items-center gap-1 px-2 py-0.5 font-medium"
             >
-              <span>{b.icon}</span>
-              <span>{b.name}</span>
+              <span style={{ color: palette.hex }}>
+                <BadgeVectorIcon icon={b.icon} size={11} />
+              </span>
+              {b.name}
             </span>
           ))}
-          {unlockedBadges.length > 4 && (
-            <span className="font-game text-[11px] font-bold text-[var(--ink-sub)]">
-              ほか{unlockedBadges.length - 4}こ
+          {unlockedBadges.length > 2 && (
+            <span className="font-display shrink-0 text-[11px] text-[var(--text-faint)]">
+              +{unlockedBadges.length - 2}
             </span>
           )}
         </div>
       )}
 
-      {/* Pixel-feel Trend Chart */}
-      <button
-        type="button"
-        onClick={() => onSelect(kid.id)}
-        className="game-window-sm mt-3 block w-full cursor-pointer p-2 text-left"
-        aria-label={`${kid.name}のくわしい記録をみる`}
-      >
-        <MiniTrendChart series={kid.recentDaily} color={kid.color} todayDate={todayDate} isDark={isDark} />
-      </button>
-
-      {/* Admin Tactile 3D Arcade Buttons */}
+      {/* Admin Quick Add Buttons */}
       {isAdmin && !kioskMode && (
-        <div className="mt-3 flex items-center gap-2 border-t-2 border-[var(--win-inner)] pt-3">
-          <span className="font-game text-xs text-[var(--ink-sub)]">あげる:</span>
+        <div className="mt-4 flex items-center gap-2 border-t border-[var(--border)] pt-3.5">
           {[1, 3, 5].map((pt) => (
             <button
               key={pt}
               type="button"
               disabled={isBusy}
               onClick={() => onQuickAdd(kid, pt)}
-              className="game-btn game-btn-gold flex-1 py-1.5 text-sm"
+              className="btn font-display flex-1 py-1.5 text-xs"
             >
-              +{pt}
+              +{pt} pt
             </button>
           ))}
         </div>

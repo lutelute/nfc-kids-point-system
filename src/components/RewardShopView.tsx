@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { KidDashboardStats, RewardRow } from '../../shared/types';
-import { PixelAvatar, PixelChest, PixelCoin, PixelRewardIcon } from './PixelSprites';
+import { KID_COLOR_PALETTES } from '../lib/theme';
+import { MemberAvatar, MinimalIcon, RewardVectorIcon } from './ModernIcons';
 
 export function RewardShopView({
   kids,
@@ -21,60 +22,58 @@ export function RewardShopView({
   const selectedKid = kids.find((k) => k.id === selectedKidId) ?? kids[0];
 
   return (
-    <div className="space-y-5">
-      {/* Shopkeeper Header */}
-      <section className="game-window p-5">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="game-window-sm flex h-14 w-14 items-center justify-center">
-              <PixelChest size={36} />
-            </div>
-            <div>
-              <h2 className="font-game text-2xl font-bold">ご褒美ショップ</h2>
-              <p className="mt-0.5 text-sm text-[var(--ink-sub)]">
-                「いらっしゃい！ためたコインで すきなごほうびと こうかんしよう。<strong>レベルやEXPはへらないよ！</strong>」
-              </p>
-            </div>
+    <div className="space-y-6">
+      {/* Header & Member Switcher */}
+      <section className="card p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">ごほうび交換</h2>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              貯めたポイント残高を使って交換できます。交換してもレベルや累計XPは減りません。
+            </p>
           </div>
-
           {!isAdmin && (
             <button
               type="button"
               onClick={onRequestAdminUnlock}
-              className="game-btn game-btn-gold shrink-0 px-4 py-2 text-sm"
+              className="btn btn-primary shrink-0 px-4 py-2 text-xs"
             >
+              <MinimalIcon name="lock" size={14} />
               親ロック解除して交換
             </button>
           )}
         </div>
 
-        {/* Character Selector Bar */}
         {kids.length > 0 && (
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {kids.map((k) => {
               const active = selectedKid?.id === k.id;
+              const palette = KID_COLOR_PALETTES[k.color];
               return (
                 <button
                   key={k.id}
                   type="button"
                   onClick={() => setSelectedKidId(k.id)}
-                  className={`flex cursor-pointer items-center justify-between border-2 px-3 py-2.5 text-left transition ${
+                  className={`flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${
                     active
-                      ? 'border-[#d97706] bg-[#f6b823]/20 dark:border-[#fde047] dark:bg-[#f6b823]/15'
-                      : 'border-[var(--win-inner)] bg-[var(--win-sub)] hover:border-[var(--win-border)]'
+                      ? 'border-[var(--text)] bg-[var(--surface-subtle)]'
+                      : 'border-[var(--border)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    {active && <span className="font-game cursor-blink text-sm text-[#d97706] dark:text-[#fde047]">▶</span>}
-                    <PixelAvatar avatar={k.avatar} size={32} />
+                    <MemberAvatar avatar={k.avatar} color={k.color} size={34} />
                     <div>
-                      <div className="font-game text-base font-bold">{k.name}</div>
-                      <div className="font-game text-[11px] text-[var(--ink-sub)]">LV.{k.level.level}</div>
+                      <div className="text-sm font-bold">{k.name}</div>
+                      <div className="font-display text-[11px] font-semibold" style={{ color: palette.hex }}>
+                        LV.{String(k.level.level).padStart(2, '0')}
+                      </div>
                     </div>
                   </div>
-                  <div className="font-game tabular-nums flex items-center gap-1 text-lg font-bold text-[#b45309] dark:text-[#fde047]">
-                    <PixelCoin size={16} />
-                    {k.balance}G
+                  <div className="text-right">
+                    <div className="font-display text-lg font-bold">
+                      {k.balance}
+                      <span className="ml-0.5 text-[11px] font-normal text-[var(--text-muted)]">pt</span>
+                    </div>
                   </div>
                 </button>
               );
@@ -83,10 +82,10 @@ export function RewardShopView({
         )}
       </section>
 
-      {/* Shop Shelves */}
+      {/* Rewards Grid */}
       {rewards.length === 0 ? (
-        <div className="game-window font-game p-10 text-center text-[var(--ink-sub)]">
-          まだ しなもの が ありません。「管理」タブから ご褒美を追加してください。
+        <div className="card p-10 text-center text-sm text-[var(--text-muted)]">
+          ごほうびがまだ登録されていません。「設定」タブから追加できます。
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -95,48 +94,43 @@ export function RewardShopView({
             const canAfford = selectedKid ? balance >= reward.cost : false;
             const progress = Math.min(100, Math.round((balance / Math.max(1, reward.cost)) * 100));
             const remaining = Math.max(0, reward.cost - balance);
+            const activePalette = selectedKid ? KID_COLOR_PALETTES[selectedKid.color] : KID_COLOR_PALETTES.emerald;
 
             return (
-              <article key={reward.id} className="game-window flex flex-col justify-between p-4">
+              <article key={reward.id} className="card flex flex-col justify-between p-5">
                 <div>
                   <div className="flex items-start justify-between gap-3">
-                    <div className="game-window-sm flex h-14 w-14 items-center justify-center">
-                      <PixelRewardIcon icon={reward.icon} size={36} />
+                    <div className="card-subtle flex h-11 w-11 items-center justify-center text-[var(--text)]">
+                      <RewardVectorIcon icon={reward.icon} size={22} />
                     </div>
-                    <div className="game-window-sm px-3 py-1.5 text-right">
-                      <div className="font-game tabular-nums flex items-center gap-1 text-lg font-bold text-[#b45309] dark:text-[#fde047]">
-                        <PixelCoin size={16} />
-                        {reward.cost} G
-                      </div>
+                    <div className="font-display text-lg font-bold">
+                      {reward.cost}
+                      <span className="ml-0.5 text-xs font-normal text-[var(--text-muted)]">pt</span>
                     </div>
                   </div>
 
-                  <h3 className="font-game mt-3 text-lg font-bold">{reward.title}</h3>
+                  <h3 className="mt-4 text-base font-bold">{reward.title}</h3>
                   {reward.description && (
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-sub)]">{reward.description}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                      {reward.description}
+                    </p>
                   )}
                 </div>
 
                 {selectedKid && (
-                  <div className="mt-4">
-                    <div className="font-game mb-1 flex items-center justify-between text-xs font-bold">
-                      <span className="text-[var(--ink-sub)]">{selectedKid.name}</span>
-                      <span
-                        className={
-                          canAfford
-                            ? 'text-[#1b8a4b] dark:text-[#6ee7a0]'
-                            : 'text-[#b45309] dark:text-[#fde047]'
-                        }
-                      >
-                        {canAfford ? 'こうかんOK！' : `あと ${remaining} G`}
+                  <div className="mt-5">
+                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium">
+                      <span className="text-[var(--text-muted)]">{selectedKid.name}</span>
+                      <span className={canAfford ? 'font-bold text-emerald-500' : 'text-[var(--text-muted)]'}>
+                        {canAfford ? '交換できます' : `あと ${remaining} pt`}
                       </span>
                     </div>
-                    <div className="exp-track">
+                    <div className="progress-track">
                       <div
-                        className="exp-fill"
+                        className="progress-fill"
                         style={{
                           width: `${progress}%`,
-                          backgroundColor: canAfford ? '#2fb86c' : '#f59e0b',
+                          backgroundColor: canAfford ? '#10b981' : activePalette.hex,
                         }}
                       />
                     </div>
@@ -156,15 +150,15 @@ export function RewardShopView({
                           setBusyId(null);
                         }
                       }}
-                      className={`game-btn mt-4 w-full py-2 text-sm ${canAfford ? 'game-btn-gold' : ''}`}
+                      className={`btn mt-4 w-full py-2 text-xs ${canAfford ? 'btn-primary' : ''}`}
                     >
                       {busyId === reward.id
-                        ? 'こうかんちゅう...'
+                        ? '処理中...'
                         : canAfford
                           ? isAdmin
-                            ? `▶ ${selectedKid.name} に こうかんする`
+                            ? `${selectedKid.name} と交換する`
                             : '親ロック解除して交換'
-                          : `コインぶそく（あと ${remaining} G）`}
+                          : `あと ${remaining} pt`}
                     </button>
                   </div>
                 )}

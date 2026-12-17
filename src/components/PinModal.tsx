@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PixelAvatar } from './PixelSprites';
+import { MinimalIcon } from './ModernIcons';
 
 export function PinModal({
   title,
@@ -36,24 +36,24 @@ export function PinModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="game-window relative w-full max-w-sm p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+      <div className="card relative w-full max-w-sm p-6 shadow-2xl">
         {dismissible && onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="game-btn absolute top-3 right-3 px-2 py-0.5 text-xs"
+            className="btn absolute top-4 right-4 h-7 w-7 text-xs"
             aria-label="閉じる"
           >
             ×
           </button>
         )}
 
-        <div className="game-window-sm mx-auto flex h-14 w-14 items-center justify-center">
-          <PixelAvatar avatar="👑" size={38} />
+        <div className="card-subtle mx-auto flex h-11 w-11 items-center justify-center">
+          <MinimalIcon name="lock" size={18} />
         </div>
-        <h2 className="font-game mt-3 text-center text-xl font-bold">{title}</h2>
-        <p className="mt-1 text-center text-xs text-[var(--ink-sub)]">{description}</p>
+        <h2 className="mt-3.5 text-center text-base font-bold">{title}</h2>
+        <p className="mt-1 text-center text-xs text-[var(--text-muted)]">{description}</p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-3">
           <input
@@ -63,18 +63,18 @@ export function PinModal({
             value={pin}
             onChange={(e) => setPin(e.target.value)}
             placeholder="パスコード"
-            className="game-input font-game w-full py-2.5 text-center text-xl tracking-[0.35em]"
+            className="field font-display w-full py-2.5 text-center text-lg tracking-[0.35em]"
           />
 
-          {error && <p className="font-game text-center text-xs font-bold text-[#e8515d]">{error}</p>}
-          {hint && <p className="font-game text-center text-[11px] text-[var(--ink-sub)]">{hint}</p>}
+          {error && <p className="text-center text-xs font-bold text-rose-500">{error}</p>}
+          {hint && <p className="text-center text-[11px] text-[var(--text-faint)]">{hint}</p>}
 
           <button
             type="submit"
             disabled={submitting || !pin.trim()}
-            className="game-btn game-btn-gold w-full py-2.5 text-sm"
+            className="btn btn-primary w-full py-2.5 text-xs"
           >
-            {submitting ? 'かくにんちゅう...' : '▶ ロック解除'}
+            {submitting ? '確認中...' : 'ロック解除'}
           </button>
         </form>
       </div>

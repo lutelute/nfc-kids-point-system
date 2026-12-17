@@ -1,11 +1,11 @@
 {
-  "name": "QUEST POINTS — NFC キッズポイント RPG",
-  "short_name": "QUEST POINTS",
-  "description": "NFCタグをかざしてポイントを貯めるRPG風キッズポイントシステム",
+  "name": "KIDS POINTS — NFC ポイントボード",
+  "short_name": "KIDS POINTS",
+  "description": "NFCタグをかざしてポイントを管理できるリアルタイムキッズポイントボード",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1022",
-  "theme_color": "#0b1022",
+  "background_color": "#101113",
+  "theme_color": "#101113",
   "icons": [
     {
       "src": "/icon-192.png",

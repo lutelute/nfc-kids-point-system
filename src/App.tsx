@@ -5,8 +5,8 @@ import { CelebrationOverlay, type CelebrationState } from './components/Celebrat
 import { ConfettiCanvas } from './components/ConfettiCanvas';
 import { KidCard } from './components/KidCard';
 import { KidDetailView } from './components/KidDetailView';
+import { MemberAvatar, MinimalIcon } from './components/ModernIcons';
 import { PinModal } from './components/PinModal';
-import { PixelAvatar, PixelCoin } from './components/PixelSprites';
 import { RewardShopView } from './components/RewardShopView';
 import { api } from './lib/api';
 import {
@@ -42,7 +42,6 @@ export function App() {
   const [busyKidId, setBusyKidId] = useState<string | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
 
-  // Live celebration state
   const [confettiState, setConfettiState] = useState({ key: 0, intense: false });
   const [celebration, setCelebration] = useState<CelebrationState | null>(null);
   const [undoBanner, setUndoBanner] = useState<{ eventId: number; label: string } | null>(null);
@@ -201,8 +200,9 @@ export function App() {
             id: ev.id,
             kidName: ev.kidName,
             avatar: ev.kidAvatar,
+            color: ev.kidColor,
             points: ev.points,
-            note: ev.note || (ev.source === 'nfc' ? 'NFCタッチでかくとく！' : undefined),
+            note: ev.note || (ev.source === 'nfc' ? 'NFC タッチ' : undefined),
             leveledUp,
             newLevel: updatedKid?.level.level,
             levelTitle: updatedKid?.level.title,
@@ -227,10 +227,12 @@ export function App() {
         source: 'web',
       });
       lastSeenEventIdRef.current = Math.max(lastSeenEventIdRef.current, res.eventId);
+      const matched = dashboard?.kids.find((k) => k.id === kid.id);
       triggerCelebration({
         id: res.eventId,
         kidName: res.kid.name,
         avatar: res.kid.avatar,
+        color: matched?.color,
         points: res.points,
         note: 'クイック付与',
         leveledUp: res.kid.leveledUp,
@@ -267,9 +269,10 @@ export function App() {
       triggerCelebration({
         id: res.eventId,
         kidName: kid.name,
-        avatar: reward.icon,
+        avatar: kid.avatar,
+        color: kid.color,
         points: -reward.cost,
-        note: `${reward.title} を てにいれた！`,
+        note: `${reward.title} と交換`,
         isRedeem: true,
       });
       showUndoToast(res.eventId, `${kid.name} が「${reward.title}」と交換`);
@@ -283,8 +286,8 @@ export function App() {
   if (auth?.familyLocked && !auth.familyAuthenticated) {
     return (
       <PinModal
-        title="かぞくロック"
-        description="ぼうけんのしょを ひらくには かぞくパスコードを いれてください。"
+        title="ファミリーロック"
+        description="ポイントボードを表示するには家族パスコードを入力してください。"
         dismissible={false}
         onSubmit={async (pin) => {
           await api.loginFamily(pin);
@@ -295,19 +298,20 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen pb-14">
+    <div className="min-h-screen pb-16">
       <ConfettiCanvas burstKey={confettiState.key} intense={confettiState.intense} />
       <CelebrationOverlay celebration={celebration} />
 
       {/* 1-tap Floating Undo Toast */}
       {undoBanner && auth?.adminAuthenticated && (
-        <div className="game-window fixed right-4 bottom-4 z-50 flex items-center gap-3 px-4 py-3 text-sm font-bold">
-          <span className="font-game">{undoBanner.label}</span>
+        <div className="card fixed right-5 bottom-5 z-50 flex items-center gap-3 px-4 py-2.5 text-xs font-medium shadow-xl">
+          <span>{undoBanner.label}</span>
           <button
             type="button"
             onClick={() => void handleUndo(undoBanner.eventId, true)}
-            className="game-btn game-btn-gold px-3 py-1 text-xs"
+            className="btn btn-primary px-3 py-1 text-xs"
           >
+            <MinimalIcon name="undo" size={13} />
             元に戻す
           </button>
         </div>
@@ -315,8 +319,8 @@ export function App() {
 
       {showAdminPinModal && (
         <PinModal
-          title="おやモード にんしょう"
-          description="おやパスコードを いれると へんしゅう・ごほうびこうかん・とりけしが できます。"
+          title="親モード認証"
+          description="編集・ごほうび交換・取り消しを行うには親パスコードを入力してください。"
           hint="ローカル初期パスコード: 1234"
           onClose={() => setShowAdminPinModal(false)}
           onSubmit={async (pin) => {
@@ -327,10 +331,10 @@ export function App() {
         />
       )}
 
-      {/* Top RPG Command Header */}
-      <header className="sticky top-0 z-40 border-b-3 border-[var(--win-border)] bg-[var(--win-bg)]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-          {/* Title Cartridge */}
+      {/* Minimalist Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          {/* Brand Mark */}
           <button
             type="button"
             onClick={() => {
@@ -339,28 +343,32 @@ export function App() {
             }}
             className="flex cursor-pointer items-center gap-2.5 text-left"
           >
-            <div className="game-window-sm flex h-10 w-10 items-center justify-center">
-              <PixelAvatar avatar="⚔️" size={28} />
-            </div>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--text)] text-[var(--surface)]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="12 2 15.1 8.4 22 9.4 17 14.2 18.2 21 12 17.8 5.8 21 7 14.2 2 9.4 8.9 8.4 12 2" />
+              </svg>
+            </span>
             <div>
-              <div className="font-game text-lg leading-tight font-bold">
-                おてつだいクエスト
+              <div className="font-display text-sm leading-none font-bold tracking-wider">
+                KIDS POINTS
               </div>
-              <div className="font-game flex items-center gap-1.5 text-[11px] text-[var(--ink-sub)]">
-                <span className="inline-block h-2 w-2 bg-[#2fb86c]" />
-                LIVE ・ {dashboard?.serverTimeJst?.slice(5, 16) || 'せつぞくちゅう'}
+              <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="font-display">LIVE</span>
+                <span>·</span>
+                <span className="font-display">{dashboard?.serverTimeJst?.slice(5, 16) || '--/-- --:--'}</span>
               </div>
             </div>
           </button>
 
-          {/* Classic RPG Command Menu Tabs */}
+          {/* Segmented Tabs */}
           {!kioskMode && (
-            <nav className="order-3 flex w-full items-center gap-2 sm:order-2 sm:w-auto">
+            <nav className="order-3 flex w-full items-center rounded-xl bg-[var(--surface-subtle)] p-1 sm:order-2 sm:w-auto">
               {(
                 [
-                  { id: 'dashboard', label: 'ギルド' },
-                  { id: 'shop', label: 'ご褒美' },
-                  { id: 'admin', label: '管理' },
+                  { id: 'dashboard', label: 'ホーム' },
+                  { id: 'shop', label: 'ごほうび' },
+                  { id: 'admin', label: '設定' },
                 ] as const
               ).map((tab) => {
                 const active = activeTab === tab.id && !selectedKidId;
@@ -372,11 +380,12 @@ export function App() {
                       setSelectedKidId(null);
                       setActiveTab(tab.id);
                     }}
-                    className={`game-btn flex-1 px-3.5 py-1.5 text-sm sm:flex-initial ${
-                      active ? 'game-btn-gold' : ''
+                    className={`flex-1 cursor-pointer rounded-lg px-4 py-1.5 text-xs font-bold transition sm:flex-initial ${
+                      active
+                        ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                     }`}
                   >
-                    {active && <span className="cursor-blink text-xs">▶</span>}
                     {tab.label}
                   </button>
                 );
@@ -384,24 +393,24 @@ export function App() {
             </nav>
           )}
 
-          {/* Right Utility Switches */}
+          {/* Utility Actions */}
           <div className="order-2 flex items-center gap-1.5 sm:order-3">
             <button
               type="button"
               onClick={() => setSoundEnabled((v) => !v)}
               title={soundEnabled ? '効果音 ON' : '効果音 OFF'}
-              className="game-btn px-2.5 py-1.5 text-xs"
+              className="btn h-8 w-8"
             >
-              {soundEnabled ? '♪ON' : '♪OFF'}
+              <MinimalIcon name={soundEnabled ? 'volumeOn' : 'volumeOff'} size={15} />
             </button>
 
             <button
               type="button"
               onClick={() => setIsDark((v) => !v)}
               title={isDark ? 'ライトモードに切替' : 'ダークモードに切替'}
-              className="game-btn px-2.5 py-1.5 text-xs"
+              className="btn h-8 w-8"
             >
-              {isDark ? 'ひる' : 'よる'}
+              <MinimalIcon name={isDark ? 'sun' : 'moon'} size={15} />
             </button>
 
             <button
@@ -411,10 +420,11 @@ export function App() {
                 setActiveTab('dashboard');
                 setKioskMode((v) => !v);
               }}
-              title="リビング常時表示（TV / iPad キオスクモード）"
-              className={`game-btn px-2.5 py-1.5 text-xs ${kioskMode ? 'game-btn-green' : ''}`}
+              title="TV / iPad 常時表示モード"
+              className={`btn h-8 px-2.5 text-xs ${kioskMode ? 'btn-primary' : ''}`}
             >
-              {kioskMode ? 'TV解除' : 'TVモード'}
+              <MinimalIcon name="tv" size={14} />
+              <span className="hidden md:inline">{kioskMode ? 'TV解除' : 'TVモード'}</span>
             </button>
 
             {!kioskMode && (
@@ -422,10 +432,10 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => void fetchAll(true)}
-                  title="手動更新"
-                  className="game-btn px-2.5 py-1.5 text-xs"
+                  title="更新"
+                  className="btn h-8 w-8"
                 >
-                  更新
+                  <MinimalIcon name="refresh" size={14} />
                 </button>
 
                 {auth?.adminAuthenticated ? (
@@ -435,17 +445,19 @@ export function App() {
                       await api.logout('admin');
                       await fetchAll(true);
                     }}
-                    className="game-btn game-btn-green px-3 py-1.5 text-xs"
+                    className="btn btn-primary h-8 px-3 text-xs"
                   >
-                    親解除中
+                    <MinimalIcon name="unlock" size={13} />
+                    <span className="hidden sm:inline">親解除中</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setShowAdminPinModal(true)}
-                    className="game-btn px-3 py-1.5 text-xs"
+                    className="btn h-8 px-3 text-xs"
                   >
-                    親モード
+                    <MinimalIcon name="lock" size={13} />
+                    <span className="hidden sm:inline">親モード</span>
                   </button>
                 )}
               </>
@@ -455,20 +467,18 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`mx-auto px-4 pt-5 ${kioskMode ? 'max-w-[1600px]' : 'max-w-7xl'}`}>
+      <main className={`mx-auto px-4 pt-6 ${kioskMode ? 'max-w-[1520px]' : 'max-w-6xl'}`}>
         {loading && !dashboard ? (
-          <div className="game-window p-10 text-center">
-            <div className="font-game text-lg font-bold">ぼうけんのしょ を よみこみちゅう...</div>
-          </div>
+          <div className="card p-12 text-center text-sm text-[var(--text-muted)]">読み込み中...</div>
         ) : error ? (
-          <div className="game-window p-8 text-center">
-            <p className="font-game font-bold text-[#e8515d]">{error}</p>
+          <div className="card p-10 text-center">
+            <p className="text-sm font-bold text-rose-500">{error}</p>
             <button
               type="button"
               onClick={() => void fetchAll(false)}
-              className="game-btn game-btn-gold mt-4 px-5 py-2 text-sm"
+              className="btn btn-primary mt-4 px-4 py-2 text-xs"
             >
-              もういちど よみこむ
+              再読み込み
             </button>
           </div>
         ) : dashboard ? (
@@ -500,10 +510,12 @@ export function App() {
               onRefresh={() => fetchAll(true)}
               onSimulatedNfcSuccess={(res) => {
                 lastSeenEventIdRef.current = Math.max(lastSeenEventIdRef.current, res.eventId);
+                const matched = dashboard.kids.find((k) => k.name === res.kid.name);
                 triggerCelebration({
                   id: res.eventId,
                   kidName: res.kid.name,
                   avatar: res.kid.avatar,
+                  color: matched?.color,
                   points: res.points,
                   note: res.note,
                   leveledUp: res.kid.leveledUp,
@@ -518,65 +530,74 @@ export function App() {
               }}
             />
           ) : (
-            <div className="space-y-5">
-              {/* Kiosk Live Header Banner */}
+            <div className="space-y-6">
+              {/* Kiosk Live Status Bar */}
               {kioskMode && (
-                <div className="game-window flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-                  <div className="font-game flex items-center gap-2 text-sm font-bold">
-                    <span className="inline-block h-2.5 w-2.5 bg-[#2fb86c]" />
-                    <span>リビング・リアルタイムボード稼働中 — NFCタグをかざすと即はんえい！</span>
+                <div className="card flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs">
+                  <div className="flex items-center gap-2 font-medium">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <span>TVモード稼働中 — NFCタグをかざすと即座に反映されます</span>
                   </div>
-                  <div className="font-game flex items-center gap-3 text-xs text-[var(--ink-sub)]">
-                    {wakeLockActive && <span className="text-[#1b8a4b] dark:text-[#6ee7a0]">スリープ防止ON</span>}
-                    <span>最終同期: {dashboard.serverTimeJst} JST</span>
+                  <div className="flex items-center gap-3 text-[var(--text-muted)]">
+                    {wakeLockActive && <span className="font-semibold text-emerald-500">スリープ防止ON</span>}
+                    <span className="font-display">{dashboard.serverTimeJst} JST</span>
                   </div>
                 </div>
               )}
 
-              {/* Unified RPG Guild HUD Bar (replaces SaaS KPI card clutter) */}
-              <section className="game-window overflow-hidden">
-                <div className="grid grid-cols-2 divide-y-2 divide-[var(--win-inner)] sm:grid-cols-5 sm:divide-x-2 sm:divide-y-0">
-                  <div className="flex items-center justify-between px-4 py-2.5 sm:flex-col sm:items-start sm:justify-center">
-                    <span className="font-game text-xs text-[var(--ink-sub)]">きょう ({dashboard.summary.todayCount}かい)</span>
-                    <span className="font-game tabular-nums text-xl font-bold text-[#c81e30] dark:text-[#fda4af]">
-                      +{dashboard.summary.todayPoints} PT
-                    </span>
+              {/* Editorial Summary Strip */}
+              <section className="card grid grid-cols-2 divide-y divide-[var(--border)] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+                <div className="px-5 py-4">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                    きょう · {dashboard.summary.todayCount}回
                   </div>
-                  <div className="flex items-center justify-between px-4 py-2.5 sm:flex-col sm:items-start sm:justify-center">
-                    <span className="font-game text-xs text-[var(--ink-sub)]">きのう ({dashboard.summary.yesterdayCount}かい)</span>
-                    <span className="font-game tabular-nums text-xl font-bold text-[#b45309] dark:text-[#fde047]">
-                      {dashboard.summary.yesterdayPoints} PT
-                    </span>
+                  <div className="font-display mt-1 text-2xl font-bold text-emerald-500">
+                    +{dashboard.summary.todayPoints}
+                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
                   </div>
-                  <div className="flex items-center justify-between px-4 py-2.5 sm:flex-col sm:items-start sm:justify-center">
-                    <span className="font-game text-xs text-[var(--ink-sub)]">3日間 ({dashboard.summary.threeDaysCount}かい)</span>
-                    <span className="font-game tabular-nums text-xl font-bold text-[#0369a1] dark:text-[#7dd3fc]">
-                      {dashboard.summary.threeDaysPoints} PT
-                    </span>
+                </div>
+                <div className="border-l border-[var(--border)] px-5 py-4 sm:border-l-0">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                    きのう · {dashboard.summary.yesterdayCount}回
                   </div>
-                  <div className="flex items-center justify-between px-4 py-2.5 sm:flex-col sm:items-start sm:justify-center">
-                    <span className="font-game text-xs text-[var(--ink-sub)]">7日間 ({dashboard.summary.sevenDaysCount}かい)</span>
-                    <span className="font-game tabular-nums text-xl font-bold text-[#1b8a4b] dark:text-[#6ee7a0]">
-                      {dashboard.summary.sevenDaysPoints} PT
-                    </span>
+                  <div className="font-display mt-1 text-2xl font-bold">
+                    {dashboard.summary.yesterdayPoints}
+                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
                   </div>
-                  <div className="col-span-2 flex items-center justify-between px-4 py-2.5 sm:col-span-1 sm:flex-col sm:items-start sm:justify-center">
-                    <span className="font-game text-xs text-[var(--ink-sub)]">みんなのコイン</span>
-                    <span className="font-game tabular-nums flex items-center gap-1.5 text-xl font-bold text-[#b45309] dark:text-[#fde047]">
-                      <PixelCoin size={18} />
-                      {dashboard.summary.totalBalance} G
-                    </span>
+                </div>
+                <div className="px-5 py-4">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                    3日間 · {dashboard.summary.threeDaysCount}回
+                  </div>
+                  <div className="font-display mt-1 text-2xl font-bold">
+                    {dashboard.summary.threeDaysPoints}
+                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
+                  </div>
+                </div>
+                <div className="border-l border-[var(--border)] px-5 py-4 sm:border-l-0">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                    7日間 · {dashboard.summary.sevenDaysCount}回
+                  </div>
+                  <div className="font-display mt-1 text-2xl font-bold">
+                    {dashboard.summary.sevenDaysPoints}
+                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
+                  </div>
+                </div>
+                <div className="col-span-2 px-5 py-4 sm:col-span-1">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">残高合計</div>
+                  <div className="font-display mt-1 text-2xl font-bold">
+                    {dashboard.summary.totalBalance}
+                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
                   </div>
                 </div>
               </section>
 
-              {/* Party Member Status Windows */}
+              {/* Member Cards Grid */}
               {dashboard.kids.length === 0 ? (
-                <div className="game-window p-10 text-center">
-                  <PixelAvatar avatar="🛡️" size={52} />
-                  <h2 className="font-game mt-3 text-xl font-bold">まだ ぼうけんしゃ が いません</h2>
-                  <p className="mt-1 text-sm text-[var(--ink-sub)]">
-                    NFCタグをスキャンするか、「管理」タブから冒険者を追加・CSVインポートしてください。
+                <div className="card p-12 text-center">
+                  <h2 className="text-base font-bold">メンバーがまだ登録されていません</h2>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
+                    NFCタグをスキャンするか、「設定」タブからメンバーを追加・CSV移行してください。
                   </p>
                 </div>
               ) : (
@@ -597,58 +618,57 @@ export function App() {
                 </section>
               )}
 
-              {/* Authentic JRPG Adventure Message Box */}
-              <section className="game-window p-4">
-                <div className="mb-3 flex items-center justify-between border-b-2 border-[var(--win-inner)] pb-2">
-                  <h2 className="font-game text-base font-bold">▶ ぼうけんのきろく</h2>
-                  <span className="font-game text-xs text-[var(--ink-sub)]">
-                    パーティーるいけい {dashboard.summary.totalEarned} EXP
+              {/* Clean Activity Timeline */}
+              <section className="card p-6">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-sm font-bold">最近の記録</h2>
+                  <span className="font-display text-xs text-[var(--text-muted)]">
+                    TOTAL {dashboard.summary.totalEarned} pt
                   </span>
                 </div>
                 {dashboard.recentEvents.length === 0 ? (
-                  <p className="font-game py-4 text-center text-sm text-[var(--ink-sub)]">
-                    まだ きろく が ありません
-                  </p>
+                  <p className="py-4 text-center text-xs text-[var(--text-muted)]">まだ記録がありません</p>
                 ) : (
-                  <div className="divide-y divide-[var(--win-inner)]">
+                  <div className="divide-y divide-[var(--border)]">
                     {dashboard.recentEvents.slice(0, kioskMode ? 6 : 12).map((ev) => {
                       const isRedeem = ev.eventType === 'redeem' || ev.points < 0;
-                      const cleanNote = (ev.note || '').replace(/\s*と交換$/, '').trim();
-                      const actionText = isRedeem
-                        ? `${ev.kidName} は ${Math.abs(ev.points)} G で「${cleanNote || 'ご褒美'}」を こうかんした！`
-                        : `${ev.kidName} は「${cleanNote || 'クエスト'}」で +${ev.points} PT を てにいれた！`;
+                      const cleanNote = (ev.note || '')
+                        .replace(/\s*と交換$/, '')
+                        .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]+\s*/u, '')
+                        .trim();
 
                       return (
-                        <div key={ev.id} className="flex items-center justify-between gap-3 py-2.5">
+                        <div key={ev.id} className="flex items-center justify-between gap-3 py-3">
                           <div className="flex min-w-0 items-center gap-3">
-                            <PixelAvatar avatar={ev.kidAvatar} size={28} />
+                            <MemberAvatar avatar={ev.kidAvatar} color={ev.kidColor} size={32} />
                             <div className="min-w-0">
-                              <div className="font-game text-sm font-bold leading-snug">
-                                <span className="mr-1 text-[#d97706] dark:text-[#fde047]">▶</span>
-                                {actionText}
+                              <div className="flex flex-wrap items-baseline gap-2 text-sm">
+                                <span className="font-bold">{ev.kidName}</span>
+                                <span className="truncate text-[var(--text-muted)]">
+                                  {cleanNote || (isRedeem ? 'ごほうび交換' : 'ポイント獲得')}
+                                </span>
                               </div>
-                              <div className="font-game mt-0.5 text-[11px] text-[var(--ink-sub)]">
-                                {ev.createdAtJst} ・ {ev.source.toUpperCase()}
+                              <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[var(--text-faint)]">
+                                <span>{ev.createdAtJst.slice(5, 16)}</span>
+                                <span className="uppercase">{ev.source}</span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className="flex shrink-0 items-center gap-2.5">
                             <span
-                              className={`font-game tabular-nums text-sm font-bold ${
-                                isRedeem
-                                  ? 'text-[#be123c] dark:text-[#fda4af]'
-                                  : 'text-[#1b8a4b] dark:text-[#6ee7a0]'
+                              className={`font-display text-sm font-bold ${
+                                isRedeem ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'
                               }`}
                             >
-                              {ev.points > 0 ? `+${ev.points} PT` : `${ev.points} G`}
+                              {ev.points > 0 ? `+${ev.points} pt` : `${ev.points} pt`}
                             </span>
                             {auth?.adminAuthenticated && !kioskMode && (
                               <button
                                 type="button"
                                 onClick={() => void handleUndo(ev.id)}
-                                title="この記録を取り消す"
-                                className="game-btn px-2 py-0.5 text-[11px]"
+                                title="取り消す"
+                                className="btn px-2 py-1 text-[11px]"
                               >
                                 取消
                               </button>

@@ -107,13 +107,13 @@ export function xpRequiredForLevel(level: number): number {
 }
 
 export function getRpgTitle(level: number): string {
-  if (level >= 20) return 'レジェンド勇者';
-  if (level >= 15) return 'ギルドマスター';
-  if (level >= 11) return 'ロイヤルパラディン';
-  if (level >= 8) return 'スターレンジャー';
-  if (level >= 5) return 'お手伝いナイト';
-  if (level >= 3) return 'かけだし勇者';
-  return 'みならい冒険者';
+  if (level >= 20) return 'レジェンド';
+  if (level >= 15) return 'チャンピオン';
+  if (level >= 11) return 'マスター';
+  if (level >= 8) return 'エース';
+  if (level >= 5) return 'スター';
+  if (level >= 3) return 'チャレンジャー';
+  return 'ルーキー';
 }
 
 export function calculateLevelProgress(totalXpInput: number): LevelProgress {
@@ -205,72 +205,72 @@ export function evaluateBadges(
   return [
     {
       id: 'first_quest',
-      icon: '🎯',
-      name: 'はじめての冒険',
-      description: 'ポイントを1回以上ゲット！',
+      icon: 'first',
+      name: 'ファーストポイント',
+      description: 'はじめてポイントを記録',
       unlocked: earnEvents.length >= 1,
     },
     {
       id: 'streak_3',
-      icon: '🔥',
-      name: '3日連続クエスト',
-      description: '3日つづけてポイント獲得',
+      icon: 'streak',
+      name: '3日連続',
+      description: '3日つづけて達成',
       unlocked: streakDays >= 3,
     },
     {
       id: 'streak_7',
-      icon: '⚡',
-      name: '7日連続マスター',
-      description: '1週間まいにち継続達成',
+      icon: 'bolt',
+      name: '7日連続',
+      description: '1週間まいにち達成',
       unlocked: streakDays >= 7,
     },
     {
       id: 'daily_10',
-      icon: '🌟',
-      name: '1日10PT突破',
-      description: '1日で合計10ポイント以上獲得',
+      icon: 'star',
+      name: '1日10pt突破',
+      description: '1日で合計10pt以上を獲得',
       unlocked: maxDaily >= 10,
     },
     {
       id: 'early_bird',
-      icon: '🌅',
-      name: '朝活ヒーロー',
-      description: '朝5:00〜8:59にポイント記録',
+      icon: 'sun',
+      name: 'モーニングスター',
+      description: '朝5:00〜8:59に記録',
       unlocked: hasEarlyMorning,
     },
     {
       id: 'big_bonus',
-      icon: '💎',
+      icon: 'gem',
       name: 'ビッグボーナス',
-      description: '1回で5ポイント以上ゲット',
+      description: '1回で5pt以上を獲得',
       unlocked: hasBigBonus,
     },
     {
       id: 'total_50',
-      icon: '🛡️',
-      name: '累計50PT達成',
-      description: '累計獲得EXPが50を突破',
+      icon: 'medal',
+      name: '累計50pt',
+      description: '累計獲得が50ptに到達',
       unlocked: totalEarned >= 50,
     },
     {
       id: 'total_100',
-      icon: '👑',
-      name: '累計100PT達成',
-      description: '累計獲得EXPが100を突破',
+      icon: 'crown',
+      name: '累計100pt',
+      description: '累計獲得が100ptに到達',
       unlocked: totalEarned >= 100,
     },
     {
       id: 'total_300',
-      icon: '🐉',
-      name: '累計300PT達成',
-      description: '伝説級の累計300EXP達成',
+      icon: 'trophy',
+      name: '累計300pt',
+      description: '累計獲得が300ptに到達',
       unlocked: totalEarned >= 300,
     },
     {
       id: 'first_reward',
-      icon: '🎁',
-      name: 'はじめてのご褒美',
-      description: 'ショップでご褒美を交換した',
+      icon: 'gift',
+      name: 'はじめてのごほうび',
+      description: 'ごほうび交換を1回以上利用',
       unlocked: redeemEvents.length >= 1,
     },
   ];

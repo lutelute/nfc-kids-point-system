@@ -1,5 +1,6 @@
 /**
- * Web Audio API による 8bit RPG 効果音シンセサイザー（外部音声ファイル不要）
+ * Web Audio API によるモダン＆クリアなチャイムシンセサイザー
+ * 柔らかいサイン波＋倍音で Nintendo Switch / モダンUI風の心地よい操作音を鳴らす
  */
 let audioCtx: AudioContext | null = null;
 
@@ -7,93 +8,85 @@ function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
-  if (!audioCtx) {
-    audioCtx = new Ctor();
-  }
+  if (!audioCtx) audioCtx = new Ctor();
   if (audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
   return audioCtx;
 }
 
-function playTone(
-  ctx: AudioContext,
-  freq: number,
-  startOffset: number,
-  duration: number,
-  type: OscillatorType = 'square',
-  volume = 0.08,
-): void {
+function playChime(ctx: AudioContext, freq: number, delay: number, duration: number, volume = 0.1): void {
   const osc = ctx.createOscillator();
+  const overtone = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+  const overGain = ctx.createGain();
 
-  gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
-  gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + startOffset + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+  overtone.type = 'triangle';
+  overtone.frequency.setValueAtTime(freq * 2, ctx.currentTime + delay);
+
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+  gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + delay + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+
+  overGain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+  overGain.gain.linearRampToValueAtTime(volume * 0.22, ctx.currentTime + delay + 0.012);
+  overGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration * 0.65);
 
   osc.connect(gain);
+  overtone.connect(overGain);
+  overGain.connect(gain);
   gain.connect(ctx.destination);
-  osc.start(ctx.currentTime + startOffset);
-  osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+
+  osc.start(ctx.currentTime + delay);
+  overtone.start(ctx.currentTime + delay);
+  osc.stop(ctx.currentTime + delay + duration + 0.03);
+  overtone.stop(ctx.currentTime + delay + duration + 0.03);
 }
 
-/** コイン獲得音（ピコーン！） */
+/** ポイント獲得（軽やかな2音チャイム） */
 export function playCoinSound(): void {
   const ctx = getCtx();
   if (!ctx) return;
-  playTone(ctx, 987.77, 0, 0.08, 'square', 0.07); // B5
-  playTone(ctx, 1318.51, 0.075, 0.24, 'square', 0.08); // E6
+  playChime(ctx, 880, 0, 0.14, 0.09); // A5
+  playChime(ctx, 1318.5, 0.08, 0.28, 0.1); // E6
 }
 
-/** 大量獲得音（+5pt以上：キラキラ上昇アルペジオ） */
+/** ボーナス獲得（+5pt以上：澄んだコードアルペジオ） */
 export function playBigBonusSound(): void {
   const ctx = getCtx();
   if (!ctx) return;
-  const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
-  notes.forEach((n, idx) => {
-    playTone(ctx, n, idx * 0.055, 0.16, 'triangle', 0.11);
+  [587.33, 739.99, 880, 1174.66].forEach((f, idx) => {
+    playChime(ctx, f, idx * 0.06, 0.26, 0.09);
   });
 }
 
-/** レベルアップファンファーレ */
+/** レベルアップ（爽やかな上昇ハーモニー） */
 export function playLevelUpFanfare(): void {
   const ctx = getCtx();
   if (!ctx) return;
-  const seq: [number, number, number][] = [
-    [523.25, 0.0, 0.11], // C5
-    [659.25, 0.11, 0.11], // E5
-    [783.99, 0.22, 0.11], // G5
-    [1046.5, 0.34, 0.14], // C6
-    [783.99, 0.49, 0.1], // G5
-    [1046.5, 0.6, 0.42], // C6 long
-  ];
-  for (const [freq, start, dur] of seq) {
-    playTone(ctx, freq, start, dur, 'square', 0.07);
-    playTone(ctx, freq / 2, start, dur, 'triangle', 0.07);
-  }
+  playChime(ctx, 523.25, 0.0, 0.18, 0.09);
+  playChime(ctx, 659.25, 0.1, 0.18, 0.09);
+  playChime(ctx, 783.99, 0.2, 0.18, 0.09);
+  playChime(ctx, 1046.5, 0.32, 0.45, 0.11);
+  playChime(ctx, 1318.5, 0.32, 0.45, 0.07);
 }
 
-/** ご褒美交換（宝箱オープン風） */
+/** ごほうび交換 */
 export function playRewardSound(): void {
   const ctx = getCtx();
   if (!ctx) return;
-  const seq: [number, number, number][] = [
-    [440, 0.0, 0.09],
-    [554.37, 0.09, 0.09],
-    [659.25, 0.18, 0.09],
-    [880, 0.27, 0.3],
-  ];
-  for (const [freq, start, dur] of seq) {
-    playTone(ctx, freq, start, dur, 'triangle', 0.11);
-  }
+  playChime(ctx, 659.25, 0.0, 0.15, 0.09);
+  playChime(ctx, 880, 0.09, 0.15, 0.09);
+  playChime(ctx, 1174.66, 0.18, 0.34, 0.1);
 }
 
-/** 取り消し音 */
+/** 取り消し */
 export function playUndoSound(): void {
   const ctx = getCtx();
   if (!ctx) return;
-  playTone(ctx, 440, 0, 0.08, 'sine', 0.08);
-  playTone(ctx, 311.13, 0.08, 0.14, 'sine', 0.07);
+  playChime(ctx, 493.88, 0, 0.12, 0.07);
+  playChime(ctx, 392.0, 0.08, 0.18, 0.07);
 }

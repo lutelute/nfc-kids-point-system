@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { KidDetailResponse } from '../../shared/types';
 import { api } from '../lib/api';
 import { KID_COLOR_PALETTES } from '../lib/theme';
-import { PixelAvatar, PixelCoin, PixelFlame } from './PixelSprites';
+import { BadgeVectorIcon, MemberAvatar, MinimalIcon } from './ModernIcons';
 import { DetailBarChart, DetailLineChart } from './RpgCharts';
 
 const HOUR_LABELS = Array.from({ length: 24 }, (_, h) => `${h}時`);
@@ -52,18 +52,19 @@ export function KidDetailView({
 
   if (loading && !detail) {
     return (
-      <div className="game-window p-10 text-center">
-        <div className="font-game text-lg font-bold">ぼうけんのきろく を よみこみちゅう...</div>
+      <div className="card p-12 text-center text-sm text-[var(--text-muted)]">
+        読み込み中...
       </div>
     );
   }
 
   if (error || !detail) {
     return (
-      <div className="game-window p-8 text-center">
-        <p className="font-game font-bold text-[#e8515d]">{error || 'ぼうけんしゃが みつかりません'}</p>
-        <button type="button" onClick={onBack} className="game-btn game-btn-gold mt-4 px-4 py-2 text-sm">
-          ◀ もどる
+      <div className="card p-10 text-center">
+        <p className="text-sm font-bold text-rose-500">{error || 'メンバーが見つかりません'}</p>
+        <button type="button" onClick={onBack} className="btn mt-4 px-4 py-2 text-xs">
+          <MinimalIcon name="arrowLeft" size={14} />
+          ホームへ戻る
         </button>
       </div>
     );
@@ -74,10 +75,11 @@ export function KidDetailView({
   const unlockedCount = kid.badges.filter((b) => b.unlocked).length;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onClick={onBack} className="game-btn px-4 py-2 text-sm">
-          ◀ ギルドにもどる
+        <button type="button" onClick={onBack} className="btn px-3.5 py-2 text-xs">
+          <MinimalIcon name="arrowLeft" size={14} />
+          ホームに戻る
         </button>
 
         {isAdmin && (
@@ -95,46 +97,39 @@ export function KidDetailView({
                     setBusy(false);
                   }
                 }}
-                className="game-btn game-btn-gold px-3 py-1.5 text-sm"
+                className="btn btn-primary font-display px-3 py-1.5 text-xs"
               >
-                +{pt}pt
+                +{pt} pt
               </button>
             ))}
           </div>
         )}
       </div>
 
-      {/* Hero Status Sheet */}
-      <section className="game-window p-5">
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+      {/* Profile Header */}
+      <section className="card p-6">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
-            <div className="relative">
-              <div className="game-window-sm flex h-20 w-20 items-center justify-center">
-                <PixelAvatar avatar={kid.avatar} size={58} />
-              </div>
-              <span
-                className={`font-game absolute -right-2 -bottom-2 border-2 border-[var(--win-border)] px-2 py-0.5 text-xs font-bold ${palette.tagClass}`}
-              >
-                LV.{kid.level.level}
-              </span>
-            </div>
-
+            <MemberAvatar avatar={kid.avatar} color={kid.color} size={60} />
             <div>
-              <h2 className="font-game text-3xl font-bold">{kid.name}</h2>
-              <div className="mt-1 flex flex-wrap items-center gap-2.5">
-                <span className={`font-game text-sm font-bold ${palette.accentText}`}>{kid.level.title}</span>
+              <h2 className="text-2xl font-bold tracking-tight">{kid.name}</h2>
+              <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-muted)]">
+                <span className="font-display font-bold" style={{ color: palette.hex }}>
+                  LV.{String(kid.level.level).padStart(2, '0')}
+                </span>
+                <span>{kid.level.title}</span>
                 {kid.streakDays >= 1 && (
-                  <span className="font-game inline-flex items-center gap-1 text-xs font-bold text-[#c2410c] dark:text-[#fdba74]">
-                    <PixelFlame size={14} />
-                    {kid.streakDays}日れんぞく
+                  <span className="inline-flex items-center gap-1 font-semibold text-amber-500">
+                    <BadgeVectorIcon icon="streak" size={12} />
+                    {kid.streakDays}日連続
                   </span>
                 )}
               </div>
               {kid.nfcTags.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {kid.nfcTags.map((t) => (
-                    <span key={t.nfcId} className="game-window-sm px-2 py-0.5 font-mono text-[11px] text-[var(--ink-sub)]">
-                      NFC: {t.nfcId}
+                    <span key={t.nfcId} className="card-subtle px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                      {t.nfcId}
                     </span>
                   ))}
                 </div>
@@ -142,154 +137,149 @@ export function KidDetailView({
             </div>
           </div>
 
-          <div className="game-window-sm grid grid-cols-3 divide-x-2 divide-[var(--win-inner)] text-center">
-            <div className="px-4 py-2.5">
-              <div className="font-game text-[11px] text-[var(--ink-sub)]">もちコイン</div>
-              <div className="font-game tabular-nums mt-1 flex items-center justify-center gap-1 text-xl font-bold text-[#b45309] dark:text-[#fde047]">
-                <PixelCoin size={18} />
-                {kid.balance}G
+          <div className="grid grid-cols-3 divide-x divide-[var(--border)] rounded-xl border border-[var(--border)]">
+            <div className="px-5 py-3 text-center">
+              <div className="text-[11px] text-[var(--text-muted)]">使える残高</div>
+              <div className="font-display mt-0.5 text-2xl font-bold">
+                {kid.balance}
+                <span className="ml-0.5 text-xs font-normal text-[var(--text-muted)]">pt</span>
               </div>
             </div>
-            <div className="px-4 py-2.5">
-              <div className="font-game text-[11px] text-[var(--ink-sub)]">るいけいEXP</div>
-              <div className="font-game tabular-nums mt-1 text-xl font-bold">{kid.totalEarned}</div>
+            <div className="px-5 py-3 text-center">
+              <div className="text-[11px] text-[var(--text-muted)]">累計獲得</div>
+              <div className="font-display mt-0.5 text-2xl font-bold">{kid.totalEarned}</div>
             </div>
-            <div className="px-4 py-2.5">
-              <div className="font-game text-[11px] text-[var(--ink-sub)]">きょう</div>
-              <div className="font-game tabular-nums mt-1 text-xl font-bold text-[#c81e30] dark:text-[#fda4af]">
+            <div className="px-5 py-3 text-center">
+              <div className="text-[11px] text-[var(--text-muted)]">きょう</div>
+              <div className="font-display mt-0.5 text-2xl font-bold" style={{ color: palette.hex }}>
                 +{kid.todayPoints}
               </div>
             </div>
           </div>
         </div>
 
-        {/* EXP Bar */}
-        <div className="mt-5">
-          <div className="font-game mb-1.5 flex items-center justify-between text-xs font-bold">
-            <span>
-              EXP {kid.level.currentXp} / {kid.level.nextLevelXp}
+        <div className="mt-6">
+          <div className="mb-1.5 flex items-center justify-between text-xs text-[var(--text-muted)]">
+            <span className="font-display font-medium">
+              XP {kid.level.currentXp} / {kid.level.nextLevelXp}
             </span>
-            <span className="text-[var(--ink-sub)]">
-              LV.{kid.level.level + 1} まであと {kid.level.nextLevelXp - kid.level.currentXp} PT
-            </span>
+            <span>LV.{kid.level.level + 1} まであと {kid.level.nextLevelXp - kid.level.currentXp} pt</span>
           </div>
-          <div className="exp-track">
+          <div className="progress-track">
             <div
-              className="exp-fill"
+              className="progress-fill"
               style={{
                 width: `${Math.max(4, kid.level.progressPercent)}%`,
-                backgroundColor: palette.barColor,
+                backgroundColor: palette.hex,
               }}
             />
           </div>
         </div>
       </section>
 
-      {/* Achievement Badges Wall */}
-      <section className="game-window p-5">
-        <div className="mb-3 flex items-center justify-between border-b-2 border-[var(--win-inner)] pb-2">
-          <h3 className="font-game text-base font-bold">
-            ▶ 実績バッジ ({unlockedCount} / {kid.badges.length})
-          </h3>
+      {/* Achievements Grid */}
+      <section className="card p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-sm font-bold">実績バッジ</h3>
+          <span className="font-display text-xs text-[var(--text-muted)]">
+            {unlockedCount} / {kid.badges.length}
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {kid.badges.map((b) => (
             <div
               key={b.id}
-              className={`game-window-sm p-3 ${
+              className={`rounded-xl border p-3.5 transition ${
                 b.unlocked
-                  ? 'border-[#d97706] dark:border-[#fde047]'
-                  : 'opacity-45 grayscale'
+                  ? 'border-[var(--border-strong)] bg-[var(--surface-subtle)]'
+                  : 'border-[var(--border)] opacity-40'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xl">{b.icon}</span>
-                <span className="font-game text-[10px] font-bold text-[var(--ink-sub)]">
-                  {b.unlocked ? 'GET!' : '???'}
+                <span style={{ color: b.unlocked ? palette.hex : 'var(--text-faint)' }}>
+                  <BadgeVectorIcon icon={b.icon} size={18} />
                 </span>
+                {b.unlocked && (
+                  <span className="font-display text-[10px] font-bold tracking-wider uppercase" style={{ color: palette.hex }}>
+                    CLEAR
+                  </span>
+                )}
               </div>
-              <div className="font-game mt-1.5 text-sm font-bold">{b.name}</div>
-              <div className="mt-0.5 text-[11px] text-[var(--ink-sub)]">{b.description}</div>
+              <div className="mt-2 text-xs font-bold">{b.name}</div>
+              <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{b.description}</div>
             </div>
           ))}
         </div>
       </section>
 
       {/* Charts */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="game-window p-5 lg:col-span-2">
-          <h3 className="font-game mb-3 text-base font-bold">▶ 日別ポイント推移（直近30日間・JST）</h3>
-          <div className="game-window-sm p-3">
-            <DetailLineChart
-              series={detail.dailySeries}
-              color={kid.color}
-              todayDate={detail.todayDateJst}
-              isDark={isDark}
-            />
-          </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="card p-6 lg:col-span-2">
+          <h3 className="mb-4 text-sm font-bold">日別ポイント推移（直近30日）</h3>
+          <DetailLineChart
+            series={detail.dailySeries}
+            color={kid.color}
+            todayDate={detail.todayDateJst}
+            isDark={isDark}
+          />
         </section>
 
-        <section className="game-window p-5">
-          <h3 className="font-game mb-3 text-base font-bold">▶ 時間帯別アクティビティ（JST）</h3>
-          <div className="game-window-sm p-3">
-            <DetailBarChart
-              labels={HOUR_LABELS}
-              values={detail.hourlyPoints}
-              barColor="#38bdf8"
-              isDark={isDark}
-            />
-          </div>
+        <section className="card p-6">
+          <h3 className="mb-4 text-sm font-bold">時間帯別</h3>
+          <DetailBarChart
+            labels={HOUR_LABELS}
+            values={detail.hourlyPoints}
+            barColor={palette.hex}
+            isDark={isDark}
+          />
         </section>
 
-        <section className="game-window p-5">
-          <h3 className="font-game mb-3 text-base font-bold">▶ 曜日別ポイント統計（JST）</h3>
-          <div className="game-window-sm p-3">
-            <DetailBarChart
-              labels={WEEKDAY_LABELS}
-              values={detail.weekdayPoints}
-              barColor="#f6b823"
-              isDark={isDark}
-            />
-          </div>
+        <section className="card p-6">
+          <h3 className="mb-4 text-sm font-bold">曜日別</h3>
+          <DetailBarChart
+            labels={WEEKDAY_LABELS}
+            values={detail.weekdayPoints}
+            barColor={palette.hex}
+            isDark={isDark}
+          />
         </section>
       </div>
 
-      {/* Event History */}
-      <section className="game-window p-5">
-        <h3 className="font-game mb-3 border-b-2 border-[var(--win-inner)] pb-2 text-base font-bold">
-          ▶ ぼうけんのきろく（最新60件）
-        </h3>
+      {/* History */}
+      <section className="card p-6">
+        <h3 className="mb-4 text-sm font-bold">履歴（最新60件）</h3>
         {detail.events.length === 0 ? (
-          <p className="font-game py-6 text-center text-sm text-[var(--ink-sub)]">まだ きろく が ありません</p>
+          <p className="py-6 text-center text-xs text-[var(--text-muted)]">まだ記録がありません</p>
         ) : (
-          <div className="divide-y divide-[var(--win-inner)]">
+          <div className="divide-y divide-[var(--border)]">
             {detail.events.map((ev) => (
-              <div key={ev.id} className="flex items-center justify-between gap-3 py-2.5">
+              <div key={ev.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0 flex-1">
-                  <div className="font-game text-sm font-bold">
-                    <span className="mr-1 text-[#d97706] dark:text-[#fde047]">▶</span>
-                    {ev.note || (ev.eventType === 'redeem' ? 'ご褒美交換' : 'クエスト達成')}
+                  <div className="text-sm font-medium">
+                    {(ev.note || (ev.eventType === 'redeem' ? 'ごほうび交換' : 'ポイント獲得'))
+                      .replace(/\s*と交換$/, '')
+                      .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]+\s*/u, '')
+                      .trim()}
                   </div>
-                  <div className="font-game mt-0.5 text-[11px] text-[var(--ink-sub)]">
-                    {ev.createdAtJst} ・ {ev.source.toUpperCase()}
+                  <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span>{ev.createdAtJst}</span>
+                    <span className="uppercase">{ev.source}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <span
-                    className={`font-game tabular-nums text-base font-bold ${
-                      ev.points >= 0
-                        ? 'text-[#1b8a4b] dark:text-[#6ee7a0]'
-                        : 'text-[#be123c] dark:text-[#fda4af]'
+                    className={`font-display text-sm font-bold ${
+                      ev.points >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'
                     }`}
                   >
-                    {ev.points > 0 ? `+${ev.points} PT` : `${ev.points} G`}
+                    {ev.points > 0 ? `+${ev.points} pt` : `${ev.points} pt`}
                   </span>
                   {isAdmin && (
                     <button
                       type="button"
                       onClick={() => void onUndo(ev.id)}
-                      className="game-btn px-2 py-0.5 text-xs"
+                      className="btn px-2.5 py-1 text-[11px]"
                     >
                       取消
                     </button>

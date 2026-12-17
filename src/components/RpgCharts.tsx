@@ -26,7 +26,7 @@ Chart.register(
   Filler,
 );
 
-const GAME_FONT = '"DotGothic16", monospace';
+const DISPLAY_FONT = '"Space Grotesk", "Zen Kaku Gothic New", sans-serif';
 
 export function MiniTrendChart({
   series,
@@ -56,17 +56,16 @@ export function MiniTrendChart({
         datasets: [
           {
             data: values,
-            borderColor: palette.chartLine,
+            borderColor: palette.hex,
             backgroundColor: isDark ? palette.chartFillDark : palette.chartFillLight,
-            borderWidth: 2.5,
-            tension: 0.12,
+            borderWidth: 2,
+            tension: 0.35,
             fill: true,
-            pointStyle: 'rect',
-            pointRadius: fullDates.map((d) => (d === todayDate ? 5 : 2.5)),
-            pointHoverRadius: 6,
-            pointBackgroundColor: fullDates.map((d) => (d === todayDate ? '#e8515d' : palette.chartLine)),
-            pointBorderColor: isDark ? '#0e1528' : '#241c15',
-            pointBorderWidth: 1.5,
+            pointRadius: fullDates.map((d) => (d === todayDate ? 4 : 0)),
+            pointHoverRadius: 5,
+            pointBackgroundColor: palette.hex,
+            pointBorderColor: isDark ? '#17191d' : '#ffffff',
+            pointBorderWidth: 2,
           },
         ],
       },
@@ -74,46 +73,48 @@ export function MiniTrendChart({
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
+        interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
-            cornerRadius: 2,
-            borderColor: isDark ? '#ebe5d5' : '#241c15',
-            borderWidth: 2,
-            backgroundColor: isDark ? '#101a33' : '#fffdf5',
-            titleColor: isDark ? '#fde047' : '#b45309',
-            bodyColor: isDark ? '#f7f4ea' : '#241c15',
-            titleFont: { family: GAME_FONT, size: 12 },
-            bodyFont: { family: GAME_FONT, size: 12 },
+            cornerRadius: 8,
+            backgroundColor: isDark ? '#22252c' : '#141518',
+            titleColor: '#939aa8',
+            bodyColor: '#f4f4f5',
+            titleFont: { family: DISPLAY_FONT, size: 11 },
+            bodyFont: { family: DISPLAY_FONT, size: 12, weight: 'bold' },
             padding: 8,
+            displayColors: false,
             callbacks: {
               title: (items) => {
                 const idx = items[0]?.dataIndex ?? 0;
                 const d = fullDates[idx];
-                return d === todayDate ? `${d} ★きょう` : d;
+                return d === todayDate ? `${d} (きょう)` : d;
               },
-              label: (ctx) => ` ${ctx.parsed.y} PT`,
+              label: (ctx) => `${ctx.parsed.y} pt`,
             },
           },
         },
         scales: {
           x: {
             grid: { display: false },
+            border: { display: false },
             ticks: {
               maxTicksLimit: 5,
-              color: isDark ? '#9eb1d6' : '#665848',
-              font: { family: GAME_FONT, size: 10 },
+              color: isDark ? '#646b78' : '#9b9890',
+              font: { family: DISPLAY_FONT, size: 10 },
             },
           },
           y: {
             beginAtZero: true,
             suggestedMax: 5,
-            grid: { color: isDark ? 'rgba(158, 177, 214, 0.14)' : 'rgba(36, 28, 21, 0.12)' },
+            border: { display: false },
+            grid: { color: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)' },
             ticks: {
               precision: 0,
-              maxTicksLimit: 4,
-              color: isDark ? '#9eb1d6' : '#665848',
-              font: { family: GAME_FONT, size: 10 },
+              maxTicksLimit: 3,
+              color: isDark ? '#646b78' : '#9b9890',
+              font: { family: DISPLAY_FONT, size: 10 },
             },
           },
         },
@@ -157,61 +158,60 @@ export function DetailLineChart({
         labels,
         datasets: [
           {
-            label: '獲得PT',
+            label: '獲得ポイント',
             data: values,
-            borderColor: palette.chartLine,
+            borderColor: palette.hex,
             backgroundColor: isDark ? palette.chartFillDark : palette.chartFillLight,
-            borderWidth: 3,
-            tension: 0.1,
+            borderWidth: 2.5,
+            tension: 0.3,
             fill: true,
-            pointStyle: 'rect',
-            pointRadius: fullDates.map((d) => (d === todayDate ? 6 : 3)),
-            pointBackgroundColor: fullDates.map((d) => (d === todayDate ? '#e8515d' : palette.chartLine)),
-            pointBorderColor: isDark ? '#0e1528' : '#241c15',
-            pointBorderWidth: 1.5,
+            pointRadius: fullDates.map((d) => (d === todayDate ? 5 : 2)),
+            pointHoverRadius: 6,
+            pointBackgroundColor: palette.hex,
+            pointBorderColor: isDark ? '#17191d' : '#ffffff',
+            pointBorderWidth: 2,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
-            cornerRadius: 2,
-            borderColor: isDark ? '#ebe5d5' : '#241c15',
-            borderWidth: 2,
-            backgroundColor: isDark ? '#101a33' : '#fffdf5',
-            titleColor: isDark ? '#fde047' : '#b45309',
-            bodyColor: isDark ? '#f7f4ea' : '#241c15',
-            titleFont: { family: GAME_FONT, size: 12 },
-            bodyFont: { family: GAME_FONT, size: 12 },
+            cornerRadius: 8,
+            backgroundColor: isDark ? '#22252c' : '#141518',
+            displayColors: false,
             callbacks: {
               title: (items) => {
                 const idx = items[0]?.dataIndex ?? 0;
                 const d = fullDates[idx];
-                return d === todayDate ? `${d} ★きょう` : d;
+                return d === todayDate ? `${d} (きょう)` : d;
               },
-              label: (ctx) => ` ${ctx.parsed.y} PT`,
+              label: (ctx) => `${ctx.parsed.y} pt`,
             },
           },
         },
         scales: {
           x: {
             grid: { display: false },
+            border: { display: false },
             ticks: {
-              color: isDark ? '#9eb1d6' : '#665848',
-              font: { family: GAME_FONT, size: 11 },
+              color: isDark ? '#646b78' : '#9b9890',
+              font: { family: DISPLAY_FONT, size: 11 },
             },
           },
           y: {
             beginAtZero: true,
             suggestedMax: 5,
-            grid: { color: isDark ? 'rgba(158, 177, 214, 0.14)' : 'rgba(36, 28, 21, 0.12)' },
+            border: { display: false },
+            grid: { color: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)' },
             ticks: {
               precision: 0,
-              color: isDark ? '#9eb1d6' : '#665848',
-              font: { family: GAME_FONT, size: 11 },
+              color: isDark ? '#646b78' : '#9b9890',
+              font: { family: DISPLAY_FONT, size: 11 },
             },
           },
         },
@@ -223,7 +223,7 @@ export function DetailLineChart({
 
   return (
     <div className="relative h-56 w-full">
-      <canvas ref={canvasRef} />
+      <canvas key={isDark ? 'dark' : 'light'} ref={canvasRef} />
     </div>
   );
 }
@@ -254,48 +254,44 @@ export function DetailBarChart({
             label: 'ポイント',
             data: values,
             backgroundColor: barColor,
-            borderColor: isDark ? '#ebe5d5' : '#241c15',
-            borderWidth: 2,
-            borderRadius: 0,
-            maxBarThickness: 28,
+            borderRadius: 6,
+            maxBarThickness: 26,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false,
         plugins: {
           legend: { display: false },
           tooltip: {
-            cornerRadius: 2,
-            borderColor: isDark ? '#ebe5d5' : '#241c15',
-            borderWidth: 2,
-            backgroundColor: isDark ? '#101a33' : '#fffdf5',
-            titleColor: isDark ? '#fde047' : '#b45309',
-            bodyColor: isDark ? '#f7f4ea' : '#241c15',
-            titleFont: { family: GAME_FONT, size: 12 },
-            bodyFont: { family: GAME_FONT, size: 12 },
+            cornerRadius: 8,
+            backgroundColor: isDark ? '#22252c' : '#141518',
+            displayColors: false,
             callbacks: {
-              label: (ctx) => ` ${ctx.parsed.y} PT`,
+              label: (ctx) => `${ctx.parsed.y} pt`,
             },
           },
         },
         scales: {
           x: {
             grid: { display: false },
+            border: { display: false },
             ticks: {
-              color: isDark ? '#9eb1d6' : '#665848',
-              font: { family: GAME_FONT, size: 11 },
+              color: isDark ? '#646b78' : '#9b9890',
+              font: { family: DISPLAY_FONT, size: 11 },
             },
           },
           y: {
             beginAtZero: true,
             suggestedMax: 5,
-            grid: { color: isDark ? 'rgba(158, 177, 214, 0.14)' : 'rgba(36, 28, 21, 0.12)' },
+            border: { display: false },
+            grid: { color: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)' },
             ticks: {
               precision: 0,
-              color: isDark ? '#9eb1d6' : '#665848',
-              font: { family: GAME_FONT, size: 11 },
+              color: isDark ? '#646b78' : '#9b9890',
+              font: { family: DISPLAY_FONT, size: 11 },
             },
           },
         },
@@ -307,7 +303,7 @@ export function DetailBarChart({
 
   return (
     <div className="relative h-52 w-full">
-      <canvas ref={canvasRef} />
+      <canvas key={isDark ? 'dark' : 'light'} ref={canvasRef} />
     </div>
   );
 }
