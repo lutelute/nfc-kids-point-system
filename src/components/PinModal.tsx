@@ -1,5 +1,5 @@
-import { Lock, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
+import { PixelAvatar } from './PixelSprites';
 
 export function PinModal({
   title,
@@ -36,24 +36,24 @@ export function PinModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
-      <div className="rpg-panel relative w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+      <div className="game-window relative w-full max-w-sm p-6">
         {dismissible && onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800"
+            className="game-btn absolute top-3 right-3 px-2 py-0.5 text-xs"
             aria-label="閉じる"
           >
-            <X className="h-5 w-5" />
+            ×
           </button>
         )}
 
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-500">
-          <Lock className="h-7 w-7" />
+        <div className="game-window-sm mx-auto flex h-14 w-14 items-center justify-center">
+          <PixelAvatar avatar="👑" size={38} />
         </div>
-        <h2 className="mt-3 text-center text-xl font-extrabold">{title}</h2>
-        <p className="mt-1 text-center text-xs text-slate-600 dark:text-slate-300">{description}</p>
+        <h2 className="font-game mt-3 text-center text-xl font-bold">{title}</h2>
+        <p className="mt-1 text-center text-xs text-[var(--ink-sub)]">{description}</p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-3">
           <input
@@ -62,20 +62,19 @@ export function PinModal({
             autoFocus
             value={pin}
             onChange={(e) => setPin(e.target.value)}
-            placeholder="パスコードを入力"
-            className="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-center font-mono text-xl tracking-[0.35em] focus:border-amber-400 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+            placeholder="パスコード"
+            className="game-input font-game w-full py-2.5 text-center text-xl tracking-[0.35em]"
           />
 
-          {error && <p className="text-center text-xs font-bold text-rose-500">{error}</p>}
-          {hint && <p className="text-center text-[11px] text-slate-400">{hint}</p>}
+          {error && <p className="font-game text-center text-xs font-bold text-[#e8515d]">{error}</p>}
+          {hint && <p className="font-game text-center text-[11px] text-[var(--ink-sub)]">{hint}</p>}
 
           <button
             type="submit"
             disabled={submitting || !pin.trim()}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:brightness-105 disabled:opacity-50"
+            className="game-btn game-btn-gold w-full py-2.5 text-sm"
           >
-            <ShieldCheck className="h-4 w-4" />
-            {submitting ? '確認中...' : 'ロック解除'}
+            {submitting ? 'かくにんちゅう...' : '▶ ロック解除'}
           </button>
         </form>
       </div>

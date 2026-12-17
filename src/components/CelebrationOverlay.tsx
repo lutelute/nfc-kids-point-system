@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { PixelAvatar, PixelCoin } from './PixelSprites';
 
 export interface CelebrationState {
   id: number;
@@ -21,20 +21,19 @@ export function CelebrationOverlay({ celebration }: { celebration: CelebrationSt
         key={celebration.id}
         className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-4"
       >
-        <div className="animate-float-pop animate-level-glow flex items-center gap-4 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-indigo-950 via-purple-950 to-amber-950 px-6 py-4 text-white shadow-2xl">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-amber-300 bg-amber-400/20 text-4xl">
-            {celebration.avatar}
+        <div className="animate-pop-banner game-window flex items-center gap-4 px-5 py-4">
+          <div className="game-window-sm flex h-16 w-16 items-center justify-center">
+            <PixelAvatar avatar={celebration.avatar} size={48} />
           </div>
           <div>
-            <div className="font-pixel flex items-center gap-1.5 text-sm font-bold text-amber-300">
-              <Sparkles className="h-4 w-4" />
-              LEVEL UP!!
+            <div className="font-game text-sm font-bold text-[#d97706] dark:text-[#fde047]">
+              ★ レベルアップ！！ ★
             </div>
-            <div className="mt-0.5 text-xl font-extrabold">
-              {celebration.kidName} が Lv.{celebration.newLevel} になった！
+            <div className="font-game mt-0.5 text-xl font-bold">
+              {celebration.kidName} は LV.{celebration.newLevel} に なった！
             </div>
-            <div className="mt-0.5 text-xs font-bold text-amber-200">
-              称号「{celebration.levelTitle}」 ・ +{celebration.points} PT ゲット！
+            <div className="font-game mt-0.5 text-xs text-[var(--ink-sub)]">
+              しょうごう「{celebration.levelTitle}」 ・ +{celebration.points} PT かくとく！
             </div>
           </div>
         </div>
@@ -47,27 +46,27 @@ export function CelebrationOverlay({ celebration }: { celebration: CelebrationSt
       key={celebration.id}
       className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-4"
     >
-      <div
-        className={`animate-float-pop flex items-center gap-3.5 rounded-2xl border-2 px-5 py-3.5 shadow-2xl ${
-          celebration.isRedeem
-            ? 'border-fuchsia-300 bg-gradient-to-r from-fuchsia-700 to-purple-700 text-white'
-            : 'border-amber-300 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white'
-        }`}
-      >
-        <span className="text-3xl">{celebration.avatar}</span>
-        <div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-extrabold">{celebration.kidName}</span>
+      <div className="animate-pop-banner game-window flex items-center gap-3.5 px-5 py-3.5">
+        <div className="game-window-sm flex h-12 w-12 items-center justify-center">
+          <PixelAvatar avatar={celebration.avatar} size={36} />
+        </div>
+        <div className="font-game">
+          <div className="flex items-center gap-2 text-base font-bold">
+            <span className="cursor-blink text-[#d97706] dark:text-[#fde047]">▶</span>
+            <span>{celebration.kidName}</span>
             <span
-              className={`font-pixel text-lg font-bold ${
-                celebration.isRedeem ? 'text-fuchsia-200' : 'text-amber-300'
+              className={`inline-flex items-center gap-1 ${
+                celebration.isRedeem
+                  ? 'text-[#be123c] dark:text-[#fda4af]'
+                  : 'text-[#1b8a4b] dark:text-[#6ee7a0]'
               }`}
             >
-              {celebration.points > 0 ? `+${celebration.points} PT` : `${celebration.points} COIN`}
+              <PixelCoin size={16} />
+              {celebration.points > 0 ? `+${celebration.points} PT` : `${celebration.points} G`}
             </span>
           </div>
           {celebration.note && (
-            <div className="text-xs font-medium text-slate-200">{celebration.note}</div>
+            <div className="mt-0.5 text-xs text-[var(--ink-sub)]">{celebration.note}</div>
           )}
         </div>
       </div>
