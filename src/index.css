@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: "M PLUS Rounded 1c", -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", sans-serif;
+    --font-pixel: "Silkscreen", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f6f2e7;
+    color: #1e2433;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.16), transparent 36%),
+      radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
+      linear-gradient(rgba(148, 128, 92, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 128, 92, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  }
+
+  .dark body {
+    background-color: #090d1c;
+    color: #eef2ff;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(99, 102, 241, 0.22), transparent 38%),
+      radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.14), transparent 34%),
+      radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.12), transparent 40%),
+      linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  }
+}
+
+.font-pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.03em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* RPG Panel Frame */
+.rpg-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid rgba(180, 148, 90, 0.32);
+  box-shadow:
+    0 6px 24px -8px rgba(30, 36, 51, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+}
+
+.dark .rpg-panel {
+  background: rgba(18, 25, 48, 0.86);
+  border: 2px solid rgba(148, 163, 184, 0.2);
+  box-shadow:
+    0 12px 32px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.rpg-gold-border {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.dark .rpg-gold-border {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+/* Shimmer for EXP bars */
+@keyframes xpShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.xp-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: xpShimmer 2.6s ease-in-out infinite;
+}
+
+@keyframes floatPop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.88);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1.03);
+  }
+  25% {
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+}
+
+.animate-float-pop {
+  animation: floatPop 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes levelUpPulse {
+  0%, 100% {
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.45), 0 0 60px rgba(251, 191, 36, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 42px rgba(251, 191, 36, 0.78), 0 0 90px rgba(245, 158, 11, 0.35);
+  }
+}
+
+.animate-level-glow {
+  animation: levelUpPulse 1.6s ease-in-out infinite;
+}

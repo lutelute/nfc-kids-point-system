@@ -1,0 +1,17 @@
+# ローカル開発用シークレット (.dev.vars にコピーして使用してください)
+# 本番環境では `wrangler secret put <NAME>` で設定します。
+
+# iPhone NFC オートメーションからの POST /api/points 認証用 API キー
+# 未設定の場合はローカル開発用に認証をスキップします（本番では必ず設定してください）
+API_KEY=dev-nfc-secret-key-change-me
+
+# 親向け管理モード（子供追加・ご褒美編集・手動付与・CSVインポート）のパスコード
+# デフォルトは 1234（本番では必ず変更してください）
+ADMIN_PIN=1234
+
+# 任意: ダッシュボード閲覧自体にロックをかける場合の家族パスコード
+# 空欄または未設定の場合は閲覧フリー（編集のみ ADMIN_PIN で保護）
+FAMILY_PIN=
+
+# セッション署名用シークレット（任意の長いランダム文字列）
+SESSION_SECRET=dev-session-secret-change-me-to-long-random-string

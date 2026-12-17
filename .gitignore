@@ -39,8 +39,16 @@ pids
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variables file
+# dotenv / Cloudflare local secrets
 .env
+.env.*
+.dev.vars
+
+# Cloudflare / Vite build outputs
+dist/
+.wrangler/
+node_modules/
+.playwright-mcp/
 
 # Backup files
 *.bak
