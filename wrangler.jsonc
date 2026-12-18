@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "nfc-kids-points-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "741542e3-32af-493b-a2ae-1acf3fee2359",
       "migrations_dir": "migrations"
     }
   ],
