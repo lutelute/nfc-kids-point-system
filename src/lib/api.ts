@@ -43,6 +43,15 @@ export const api = {
   getLiveSync: () => requestJson<LiveSyncResponse>('/api/live'),
   getKidDetail: (id: string) => requestJson<KidDetailResponse>(`/api/kids/${encodeURIComponent(id)}`),
 
+  updateKidAppearance: (id: string, payload: { avatar: string; color: KidColor }) =>
+    requestJson<{ status: string; id: string; avatar: string; color: KidColor }>(
+      `/api/kids/${encodeURIComponent(id)}/appearance`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+    ),
+
   recordPoints: (payload: {
     kidId?: string;
     nfcId?: string;

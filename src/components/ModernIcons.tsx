@@ -18,10 +18,39 @@ function CharacterGlyph({ avatar, size }: { avatar: string; size: number }) {
   };
 
   switch (avatar) {
-    case '🐉': // Geometric Dragon / Bolt Crest
+    case '🦖': // Sleek Dino Silhouette
       return (
         <svg {...common}>
-          <path d="M5 17c1-5 4-9 9-11l-1 4h5l-6 9 1-4H5z" fill="currentColor" fillOpacity="0.16" />
+          <path
+            d="M14 4h4a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2v3c0 2.8-2 5-5 5H6l2-3H7c-1.5 0-2.5-1-2.5-2.5 0-2 2-3.5 4.5-3.5h2V6a2 2 0 0 1 2-2h1z"
+            fill="currentColor"
+            fillOpacity="0.16"
+          />
+          <circle cx="16.5" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
+          <path d="M9 18v2M13 18v2" />
+        </svg>
+      );
+    case '🍄': // Geometric Toadstool
+      return (
+        <svg {...common}>
+          <path d="M4 13a8 8 0 0 1 16 0H4z" fill="currentColor" fillOpacity="0.16" />
+          <path d="M9 13v5a3 3 0 0 0 6 0v-5" />
+          <circle cx="9.5" cy="9.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="14.5" cy="9.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case '❄️': // Geometric Ice Crystal
+      return (
+        <svg {...common}>
+          <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />
+          <path d="M9.5 5.5L12 8l2.5-2.5M9.5 18.5L12 16l2.5 2.5" />
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" fillOpacity="0.2" />
+        </svg>
+      );
+    case '🐉': // Sleek Dragon Wing / Flame Crest
+      return (
+        <svg {...common}>
+          <path d="M4 17c2-7 6-11 13-12-1 3.5 0 6 2 8-3 0-5 1.5-6 4 0-1.5-1-2.5-2.5-2.5S8 16 7 18l-3-1z" fill="currentColor" fillOpacity="0.16" />
         </svg>
       );
     case '🦊': // Minimal Geometric Fox Head
@@ -32,6 +61,33 @@ function CharacterGlyph({ avatar, size }: { avatar: string; size: number }) {
           <circle cx="14.5" cy="12" r="1" fill="currentColor" stroke="none" />
         </svg>
       );
+    case '🐱': // Minimal Cat
+      return (
+        <svg {...common}>
+          <path d="M5 10V5l4 3h6l4-3v5a7 7 0 0 1-14 0z" fill="currentColor" fillOpacity="0.16" />
+          <circle cx="9.5" cy="12.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="14.5" cy="12.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case '🐶': // Minimal Dog
+      return (
+        <svg {...common}>
+          <path d="M6 8l-2 5 2 1M18 8l2 5-2 1" />
+          <rect x="6" y="7" width="12" height="11" rx="5" fill="currentColor" fillOpacity="0.16" />
+          <circle cx="9.8" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
+          <circle cx="14.2" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
+          <path d="M10.8 14.5h2.4" />
+        </svg>
+      );
+    case '🐧': // Minimal Penguin
+      return (
+        <svg {...common}>
+          <path d="M7 18v-7a5 5 0 0 1 10 0v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="currentColor" fillOpacity="0.16" />
+          <circle cx="10" cy="10" r="0.9" fill="currentColor" stroke="none" />
+          <circle cx="14" cy="10" r="0.9" fill="currentColor" stroke="none" />
+          <path d="M11 12.5l1 1 1-1" />
+        </svg>
+      );
     case '🚀': // Sleek Rocket
       return (
         <svg {...common}>
@@ -40,7 +96,7 @@ function CharacterGlyph({ avatar, size }: { avatar: string; size: number }) {
           <path d="M7 14l-2 3h3M17 14l2 3h-3M10 19l2 2 2-2" />
         </svg>
       );
-    case '⭐': // Crisp 4-point / 5-point Star
+    case '⭐': // Crisp Star
       return (
         <svg {...common}>
           <polygon
@@ -50,38 +106,10 @@ function CharacterGlyph({ avatar, size }: { avatar: string; size: number }) {
           />
         </svg>
       );
-    case '🛡️': // Minimal Shield
+    case '⚡': // Lightning Bolt
       return (
         <svg {...common}>
-          <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="currentColor" fillOpacity="0.16" />
-          <path d="M9.5 12l2 2 3.5-4" />
-        </svg>
-      );
-    case '🐱': // Minimal Cat
-      return (
-        <svg {...common}>
-          <path d="M5 10V5l4 3h6l4-3v5a7 7 0 0 1-14 0z" fill="currentColor" fillOpacity="0.16" />
-          <circle cx="9.5" cy="12.5" r="1" fill="currentColor" stroke="none" />
-          <circle cx="14.5" cy="12.5" r="1" fill="currentColor" stroke="none" />
-        </svg>
-      );
-    case '🦄': // Spark / Diamond
-      return (
-        <svg {...common}>
-          <path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2z" fill="currentColor" fillOpacity="0.16" />
-        </svg>
-      );
-    case '🍄': // Dome / Planet
-      return (
-        <svg {...common}>
-          <path d="M4 13a8 8 0 0 1 16 0H4z" fill="currentColor" fillOpacity="0.16" />
-          <path d="M9 13v5a3 3 0 0 0 6 0v-5" />
-        </svg>
-      );
-    case '⚔️': // Wing / Flag
-      return (
-        <svg {...common}>
-          <path d="M5 20V5h11l-2.5 4.5L16 14H5" fill="currentColor" fillOpacity="0.16" />
+          <polygon points="13 3 5 14 11 14 10 21 19 10 13 10 13 3" fill="currentColor" fillOpacity="0.16" />
         </svg>
       );
     case '👑': // Crown
@@ -90,18 +118,40 @@ function CharacterGlyph({ avatar, size }: { avatar: string; size: number }) {
           <path d="M3 17l2-9 4.5 4L12 6l2.5 6L19 8l2 9H3z" fill="currentColor" fillOpacity="0.16" />
         </svg>
       );
-    case '🦖': // Geometric Paw / Leaf
+    case '🎮': // Gamepad
       return (
         <svg {...common}>
-          <path d="M6 19C6 11 11 5 19 5c0 8-5 14-13 14z" fill="currentColor" fillOpacity="0.16" />
-          <path d="M6 19l6-6" />
+          <rect x="3" y="7" width="18" height="10" rx="5" fill="currentColor" fillOpacity="0.16" />
+          <path d="M8 10v4M6 12h4" />
+          <circle cx="15.5" cy="11" r="0.9" fill="currentColor" stroke="none" />
+          <circle cx="17.5" cy="13" r="0.9" fill="currentColor" stroke="none" />
         </svg>
       );
-    case '🐧': // Minimal Bird / Wave
+    case '🛡️': // Shield
       return (
         <svg {...common}>
-          <circle cx="12" cy="12" r="7" fill="currentColor" fillOpacity="0.16" />
-          <path d="M10 10h.01M14 10h.01M10.5 14l1.5 1.5 1.5-1.5" />
+          <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="currentColor" fillOpacity="0.16" />
+          <path d="M9.5 12l2 2 3.5-4" />
+        </svg>
+      );
+    case '🦄': // Spark / Diamond
+      return (
+        <svg {...common}>
+          <path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2z" fill="currentColor" fillOpacity="0.16" />
+        </svg>
+      );
+    case '🎵': // Music Note
+      return (
+        <svg {...common}>
+          <path d="M9 17V6l10-2v11" />
+          <circle cx="6.5" cy="17.5" r="2.5" fill="currentColor" fillOpacity="0.16" />
+          <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" fillOpacity="0.16" />
+        </svg>
+      );
+    case '⚔️': // Flag
+      return (
+        <svg {...common}>
+          <path d="M5 20V5h11l-2.5 4.5L16 14H5" fill="currentColor" fillOpacity="0.16" />
         </svg>
       );
     default:

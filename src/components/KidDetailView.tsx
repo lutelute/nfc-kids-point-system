@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { KidDetailResponse } from '../../shared/types';
+import type { KidDashboardStats, KidDetailResponse } from '../../shared/types';
 import { api } from '../lib/api';
 import { KID_COLOR_PALETTES } from '../lib/theme';
 import { BadgeVectorIcon, MemberAvatar, MinimalIcon } from './ModernIcons';
@@ -14,6 +14,7 @@ export function KidDetailView({
   isAdmin,
   refreshVersion,
   onBack,
+  onCustomize,
   onQuickAdd,
   onUndo,
 }: {
@@ -22,6 +23,7 @@ export function KidDetailView({
   isAdmin: boolean;
   refreshVersion: number;
   onBack: () => void;
+  onCustomize: (kid: KidDashboardStats) => void;
   onQuickAdd: (kidId: string, kidName: string, points: number) => Promise<void>;
   onUndo: (eventId: number) => Promise<void>;
 }) {
@@ -110,9 +112,25 @@ export function KidDetailView({
       <section className="card p-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
-            <MemberAvatar avatar={kid.avatar} color={kid.color} size={60} />
+            <button
+              type="button"
+              onClick={() => onCustomize(kid)}
+              title="キャラ・カラーを変更"
+              className="group relative cursor-pointer transition-transform hover:scale-105"
+            >
+              <MemberAvatar avatar={kid.avatar} color={kid.color} size={60} />
+            </button>
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">{kid.name}</h2>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-2xl font-bold tracking-tight">{kid.name}</h2>
+                <button
+                  type="button"
+                  onClick={() => onCustomize(kid)}
+                  className="btn px-2.5 py-1 text-[11px]"
+                >
+                  キャラ変更
+                </button>
+              </div>
               <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-muted)]">
                 <span className="font-display font-bold" style={{ color: palette.hex }}>
                   LV.{String(kid.level.level).padStart(2, '0')}

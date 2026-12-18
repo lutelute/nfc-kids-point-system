@@ -147,9 +147,36 @@ app.get('/api/kids/:id', async (c) => {
   }
   const detail = await getKidDetailData(c.env.DB, c.req.param('id'));
   if (!detail) {
-    return c.json({ status: 'error', message: '冒険者が見つかりません' }, 404);
+    return c.json({ status: 'error', message: 'メンバーが見つかりません' }, 404);
   }
   return c.json(detail);
+});
+
+// 子供自身がキャラクター・カラーだけ自由に変更できる安全なエンドポイント
+app.patch('/api/kids/:id/appearance', async (c) => {
+  if (!(await isFamilyAuthenticated(c))) {
+    return c.json({ status: 'error', message: 'Unauthorized' }, 401);
+  }
+  await ensureSchema(c.env.DB);
+  const id = c.req.param('id');
+  const existing = await c.env.DB.prepare('SELECT id, avatar, color FROM kids WHERE id = ?').bind(id).first<{
+    id: string;
+    avatar: string;
+    color: string;
+  }>();
+  if (!existing) {
+    return c.json({ status: 'error', message: 'メンバーが見つかりません' }, 404);
+  }
+  const body = await c.req.json<{ avatar?: string; color?: KidColor }>().catch(() => ({} as { avatar?: string; color?: KidColor }));
+  const avatar = body.avatar?.trim().slice(0, 8) || existing.avatar;
+  const color = body.color ? normalizeColor(body.color) : normalizeColor(existing.color);
+
+  await c.env.DB
+    .prepare('UPDATE kids SET avatar = ?, color = ? WHERE id = ?')
+    .bind(avatar, color, id)
+    .run();
+
+  return c.json({ status: 'success', id, avatar, color });
 });
 
 // ========================

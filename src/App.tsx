@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuthStatusResponse, DashboardResponse, KidDashboardStats, RewardRow } from '../shared/types';
 import { AdminPanelView } from './components/AdminPanelView';
 import { CelebrationOverlay, type CelebrationState } from './components/CelebrationOverlay';
+import { CharacterPickerModal } from './components/CharacterPickerModal';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
 import { KidCard } from './components/KidCard';
 import { KidDetailView } from './components/KidDetailView';
@@ -39,6 +40,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAdminPinModal, setShowAdminPinModal] = useState(false);
+  const [customizingKid, setCustomizingKid] = useState<KidDashboardStats | null>(null);
   const [busyKidId, setBusyKidId] = useState<string | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
 
@@ -331,6 +333,23 @@ export function App() {
         />
       )}
 
+      {customizingKid && (
+        <CharacterPickerModal
+          kidName={customizingKid.name}
+          initialAvatar={customizingKid.avatar}
+          initialColor={customizingKid.color}
+          level={customizingKid.level.level}
+          levelTitle={customizingKid.level.title}
+          onClose={() => setCustomizingKid(null)}
+          onSave={async (avatar, color) => {
+            await api.updateKidAppearance(customizingKid.id, { avatar, color });
+            if (soundEnabled) playCoinSound();
+            broadcastSync();
+            await fetchAll(true);
+          }}
+        />
+      )}
+
       {/* Minimalist Top Bar */}
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -489,6 +508,7 @@ export function App() {
               isAdmin={Boolean(auth?.adminAuthenticated)}
               refreshVersion={refreshVersion}
               onBack={() => setSelectedKidId(null)}
+              onCustomize={(kid) => setCustomizingKid(kid)}
               onQuickAdd={(id, name, pt) => handleQuickAdd({ id, name }, pt)}
               onUndo={(evId) => handleUndo(evId)}
             />
@@ -612,6 +632,7 @@ export function App() {
                       kioskMode={kioskMode}
                       busyKidId={busyKidId}
                       onSelect={(id) => setSelectedKidId(id)}
+                      onCustomize={(k) => setCustomizingKid(k)}
                       onQuickAdd={(k, pt) => void handleQuickAdd(k, pt)}
                     />
                   ))}

@@ -11,6 +11,7 @@ export function KidCard({
   kioskMode,
   busyKidId,
   onSelect,
+  onCustomize,
   onQuickAdd,
 }: {
   kid: KidDashboardStats;
@@ -20,6 +21,7 @@ export function KidCard({
   kioskMode: boolean;
   busyKidId: string | null;
   onSelect: (kidId: string) => void;
+  onCustomize: (kid: KidDashboardStats) => void;
   onQuickAdd: (kid: KidDashboardStats, points: number) => void;
 }) {
   const palette = KID_COLOR_PALETTES[kid.color];
@@ -125,9 +127,9 @@ export function KidCard({
         <MiniTrendChart series={kid.recentDaily} color={kid.color} todayDate={todayDate} isDark={isDark} />
       </button>
 
-      {/* Subtle Badge Footer (single crisp row) */}
-      {unlockedBadges.length > 0 && (
-        <div className="mt-3 flex items-center gap-1.5 overflow-hidden text-[11px] text-[var(--text-muted)]">
+      {/* Subtle Badge & Self-Customize Footer (single crisp row) */}
+      <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+        <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
           {unlockedBadges.slice(0, 2).map((b) => (
             <span
               key={b.id}
@@ -145,7 +147,16 @@ export function KidCard({
             </span>
           )}
         </div>
-      )}
+        {!kioskMode && (
+          <button
+            type="button"
+            onClick={() => onCustomize(kid)}
+            className="shrink-0 cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+          >
+            キャラ変更
+          </button>
+        )}
+      </div>
 
       {/* Admin Quick Add Buttons */}
       {isAdmin && !kioskMode && (

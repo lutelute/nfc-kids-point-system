@@ -60,6 +60,30 @@ export const KID_COLOR_PALETTES: Record<KidColor, ColorPalette> = {
   },
 };
 
-export const AVATAR_PRESETS = ['🐉', '🦊', '🚀', '⭐', '🛡️', '🐱', '🦄', '🍄', '⚔️', '👑', '🦖', '🐧'];
+export interface AvatarOption {
+  id: string;
+  label: string;
+}
+
+export const AVATAR_CATALOG: AvatarOption[] = [
+  { id: '🦖', label: 'きょうりゅう' },
+  { id: '🍄', label: 'キノコ' },
+  { id: '❄️', label: 'クリスタル' },
+  { id: '🦊', label: 'キツネ' },
+  { id: '🐱', label: 'ネコ' },
+  { id: '🐶', label: 'イヌ' },
+  { id: '🐧', label: 'ペンギン' },
+  { id: '🐉', label: 'ドラゴン' },
+  { id: '🚀', label: 'ロケット' },
+  { id: '⭐', label: 'スター' },
+  { id: '⚡', label: 'サンダー' },
+  { id: '👑', label: 'クラウン' },
+  { id: '🎮', label: 'ゲーム' },
+  { id: '🛡️', label: 'シールド' },
+  { id: '🦄', label: 'スパーク' },
+  { id: '🎵', label: 'おんぷ' },
+];
+
+export const AVATAR_PRESETS = AVATAR_CATALOG.map((a) => a.id);
 export const REWARD_ICON_PRESETS = ['🍦', '🎮', '🍿', '📚', '🎡', '🍰', '🎨', '🧩', '🎁', '🏖️', '🧸', '🍕'];
 export const COLOR_OPTIONS: KidColor[] = ['emerald', 'amber', 'sky', 'rose', 'violet', 'cyan'];

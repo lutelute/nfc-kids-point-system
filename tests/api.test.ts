@@ -114,4 +114,17 @@ describe('Auth & security guards', () => {
     );
     expect(res.status).toBe(400);
   });
+
+  it('protects PATCH /api/kids/:id/appearance when FAMILY_PIN is enabled', async () => {
+    const res = await app.request(
+      '/api/kids/kid-1/appearance',
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatar: '❄️', color: 'cyan' }),
+      },
+      dummyEnv,
+    );
+    expect(res.status).toBe(401);
+  });
 });
