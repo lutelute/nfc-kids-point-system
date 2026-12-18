@@ -30,6 +30,21 @@ const app = new Hono<{ Bindings: Env }>();
 
 app.use('/api/*', cors());
 
+const ALLOWED_DATA_IMAGE_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+const MAX_AVATAR_DATA_URL_LEN = 65_000;
+
+export function sanitizeAvatar(raw: string | undefined, fallback: string): string {
+  const trimmed = (raw ?? '').trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('data:image/')) {
+    if (trimmed.length <= MAX_AVATAR_DATA_URL_LEN && ALLOWED_DATA_IMAGE_RE.test(trimmed)) {
+      return trimmed;
+    }
+    throw new Error('画像サイズが大きすぎます（別の画像をお試しください）');
+  }
+  return trimmed.slice(0, 24);
+}
+
 /**
  * 旧iPhoneショートカットの二重JSON形式・通常JSON・フォーム送信をすべて安全にパースする
  */
@@ -152,7 +167,7 @@ app.get('/api/kids/:id', async (c) => {
   return c.json(detail);
 });
 
-// 子供自身がキャラクター・カラーだけ自由に変更できる安全なエンドポイント
+// 子供自身がキャラクター・カラー・写真アイコンを自由に変更できる安全なエンドポイント
 app.patch('/api/kids/:id/appearance', async (c) => {
   if (!(await isFamilyAuthenticated(c))) {
     return c.json({ status: 'error', message: 'Unauthorized' }, 401);
@@ -167,16 +182,20 @@ app.patch('/api/kids/:id/appearance', async (c) => {
   if (!existing) {
     return c.json({ status: 'error', message: 'メンバーが見つかりません' }, 404);
   }
-  const body = await c.req.json<{ avatar?: string; color?: KidColor }>().catch(() => ({} as { avatar?: string; color?: KidColor }));
-  const avatar = body.avatar?.trim().slice(0, 8) || existing.avatar;
-  const color = body.color ? normalizeColor(body.color) : normalizeColor(existing.color);
+  try {
+    const body = await c.req.json<{ avatar?: string; color?: KidColor }>().catch(() => ({} as { avatar?: string; color?: KidColor }));
+    const avatar = sanitizeAvatar(body.avatar, existing.avatar);
+    const color = body.color ? normalizeColor(body.color) : normalizeColor(existing.color);
 
-  await c.env.DB
-    .prepare('UPDATE kids SET avatar = ?, color = ? WHERE id = ?')
-    .bind(avatar, color, id)
-    .run();
+    await c.env.DB
+      .prepare('UPDATE kids SET avatar = ?, color = ? WHERE id = ?')
+      .bind(avatar, color, id)
+      .run();
 
-  return c.json({ status: 'success', id, avatar, color });
+    return c.json({ status: 'success', id, avatar, color });
+  } catch (err) {
+    return c.json({ status: 'error', message: err instanceof Error ? err.message : '更新に失敗しました' }, 400);
+  }
 });
 
 // ========================
@@ -302,7 +321,7 @@ app.post('/api/admin/kids', async (c) => {
   const countRow = await c.env.DB.prepare('SELECT COUNT(*) as cnt FROM kids').first<{ cnt: number }>();
   const idx = countRow?.cnt ?? 0;
   const id = `kid-${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
-  const avatar = (body.avatar ?? '🐉').trim().slice(0, 8) || '🐉';
+  const avatar = sanitizeAvatar(body.avatar, 'art:dino');
   const color = normalizeColor(body.color, idx);
   const now = new Date().toISOString();
 
@@ -341,7 +360,7 @@ app.patch('/api/admin/kids/:id', async (c) => {
   }
 
   const name = body.name?.trim().slice(0, 40) || existing.name;
-  const avatar = body.avatar?.trim().slice(0, 8) || existing.avatar;
+  const avatar = sanitizeAvatar(body.avatar, existing.avatar);
   const color = body.color ? normalizeColor(body.color) : normalizeColor(existing.color);
 
   try {

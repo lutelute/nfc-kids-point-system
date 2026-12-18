@@ -151,8 +151,9 @@ export function KidCard({
           <button
             type="button"
             onClick={() => onCustomize(kid)}
-            className="shrink-0 cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
           >
+            <MinimalIcon name="sparkles" size={12} />
             キャラ変更
           </button>
         )}

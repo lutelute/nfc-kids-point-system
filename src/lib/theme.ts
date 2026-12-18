@@ -65,6 +65,25 @@ export interface AvatarOption {
   label: string;
 }
 
+export const ART_AVATAR_CATALOG: AvatarOption[] = [
+  { id: 'art:dino', label: 'きょうりゅう' },
+  { id: 'art:toad', label: 'キノコ' },
+  { id: 'art:ice', label: 'こおり' },
+  { id: 'art:fox', label: 'キツネ' },
+  { id: 'art:cat', label: 'ネコ' },
+  { id: 'art:dog', label: 'イヌ' },
+  { id: 'art:panda', label: 'パンダ' },
+  { id: 'art:rabbit', label: 'うさぎ' },
+  { id: 'art:bear', label: 'くま' },
+  { id: 'art:penguin', label: 'ペンギン' },
+  { id: 'art:rocket', label: 'ロケット' },
+  { id: 'art:game', label: 'ゲーム' },
+  { id: 'art:crown', label: 'クラウン' },
+  { id: 'art:star', label: 'スター' },
+  { id: 'art:soccer', label: 'サッカー' },
+  { id: 'art:music', label: 'おんぷ' },
+];
+
 export const AVATAR_CATALOG: AvatarOption[] = [
   { id: '🦖', label: 'きょうりゅう' },
   { id: '🍄', label: 'キノコ' },
@@ -84,6 +103,6 @@ export const AVATAR_CATALOG: AvatarOption[] = [
   { id: '🎵', label: 'おんぷ' },
 ];
 
-export const AVATAR_PRESETS = AVATAR_CATALOG.map((a) => a.id);
+export const AVATAR_PRESETS = ART_AVATAR_CATALOG.map((a) => a.id);
 export const REWARD_ICON_PRESETS = ['🍦', '🎮', '🍿', '📚', '🎡', '🍰', '🎨', '🧩', '🎁', '🏖️', '🧸', '🍕'];
 export const COLOR_OPTIONS: KidColor[] = ['emerald', 'amber', 'sky', 'rose', 'violet', 'cyan'];

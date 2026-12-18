@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { timingSafeEqual } from '../worker/auth';
-import app, { parseShortcutPayload } from '../worker/index';
+import app, { parseShortcutPayload, sanitizeAvatar } from '../worker/index';
 import type { Env } from '../worker/env';
 
 const dummyEnv: Env = {
@@ -121,10 +121,18 @@ describe('Auth & security guards', () => {
       {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ avatar: '❄️', color: 'cyan' }),
+        body: JSON.stringify({ avatar: 'art:ice', color: 'cyan' }),
       },
       dummyEnv,
     );
     expect(res.status).toBe(401);
+  });
+
+  it('validates preset avatars and base64 image data URLs safely', () => {
+    expect(sanitizeAvatar('art:dino', '⭐')).toBe('art:dino');
+    expect(sanitizeAvatar('data:image/webp;base64,UklGRh4AAABXRUJQ', '⭐')).toBe(
+      'data:image/webp;base64,UklGRh4AAABXRUJQ',
+    );
+    expect(() => sanitizeAvatar('data:image/svg+xml;base64,PHN2Zz4=', '⭐')).toThrow();
   });
 });

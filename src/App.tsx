@@ -385,9 +385,9 @@ export function App() {
             <nav className="order-3 flex w-full items-center rounded-xl bg-[var(--surface-subtle)] p-1 sm:order-2 sm:w-auto">
               {(
                 [
-                  { id: 'dashboard', label: 'ホーム' },
-                  { id: 'shop', label: 'ごほうび' },
-                  { id: 'admin', label: '設定' },
+                  { id: 'dashboard', label: 'ホーム', icon: 'home' },
+                  { id: 'shop', label: 'ごほうび', icon: 'gift' },
+                  { id: 'admin', label: '設定', icon: 'settings' },
                 ] as const
               ).map((tab) => {
                 const active = activeTab === tab.id && !selectedKidId;
@@ -399,12 +399,13 @@ export function App() {
                       setSelectedKidId(null);
                       setActiveTab(tab.id);
                     }}
-                    className={`flex-1 cursor-pointer rounded-lg px-4 py-1.5 text-xs font-bold transition sm:flex-initial ${
+                    className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold transition sm:flex-initial ${
                       active
                         ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
                         : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                     }`}
                   >
+                    <MinimalIcon name={tab.icon} size={14} />
                     {tab.label}
                   </button>
                 );

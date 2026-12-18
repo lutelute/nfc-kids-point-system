@@ -42,7 +42,7 @@ export function AdminPanelView({
   const [manualNote, setManualNote] = useState('');
 
   const [newKidName, setNewKidName] = useState('');
-  const [newKidAvatar, setNewKidAvatar] = useState('🐉');
+  const [newKidAvatar, setNewKidAvatar] = useState('art:dino');
   const [newKidColor, setNewKidColor] = useState<KidColor>('emerald');
   const [newKidNfcId, setNewKidNfcId] = useState('');
 

@@ -128,6 +128,7 @@ export function KidDetailView({
                   onClick={() => onCustomize(kid)}
                   className="btn px-2.5 py-1 text-[11px]"
                 >
+                  <MinimalIcon name="sparkles" size={12} />
                   キャラ変更
                 </button>
               </div>

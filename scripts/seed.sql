@@ -1,9 +1,9 @@
 -- デモ・動作確認用のサンプルデータ（架空のキャラクター名）
 
 INSERT OR IGNORE INTO kids (id, name, avatar, color, sort_order, created_at) VALUES
-  ('kid-haruto', 'はると', '🐉', 'emerald', 1, strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days')),
-  ('kid-yuna',   'ゆな',   '🦊', 'amber',   2, strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days')),
-  ('kid-souta',  'そうた', '🚀', 'sky',     3, strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days'));
+  ('kid-haruto', 'はると', 'art:dino',   'emerald', 1, strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days')),
+  ('kid-yuna',   'ゆな',   'art:fox',    'amber',   2, strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days')),
+  ('kid-souta',  'そうた', 'art:rocket', 'sky',     3, strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days'));
 
 INSERT OR IGNORE INTO nfc_tags (nfc_id, kid_id, label, default_points, created_at) VALUES
   ('nfc-haruto-001', 'kid-haruto', 'ドラゴンタグ', 1, strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days')),
