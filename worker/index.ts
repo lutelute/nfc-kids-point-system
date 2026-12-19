@@ -201,6 +201,17 @@ app.patch('/api/kids/:id/appearance', async (c) => {
 // ========================
 // Point Recording Endpoint (iPhone NFC Shortcuts Compatible + Admin Web UI)
 // ========================
+app.get('/api/points', async (c) => {
+  const authorized = (await isAdminAuthenticated(c)) || isApiKeyAuthorized(c);
+  return c.json({
+    status: 'ready',
+    authorized,
+    message: authorized
+      ? '接続OK！このURLに iPhone ショートカットから「方法: POST」で送信してください。'
+      : 'エンドポイントは稼働中です（正しい apiKey または X-API-Key を付けて POST で送信してください）。',
+  });
+});
+
 app.post('/api/points', async (c) => {
   try {
     const rawText = await c.req.text();
