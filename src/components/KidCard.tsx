@@ -1,3 +1,4 @@
+import { MAX_LEVEL } from '../../shared/rpg';
 import type { KidDashboardStats } from '../../shared/types';
 import { KID_COLOR_PALETTES } from '../lib/theme';
 import { BadgeVectorIcon, MemberAvatar, MinimalIcon } from './ModernIcons';
@@ -124,12 +125,16 @@ export function KidCard({
         <div className="mt-4">
           <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-muted)]">
             <span className="font-display shrink-0">
-              XP {kid.level.currentXp} / {kid.level.nextLevelXp}
+              {kid.level.level >= MAX_LEVEL
+                ? `LV.${MAX_LEVEL} MAX`
+                : `XP ${kid.level.currentXp} / ${kid.level.nextLevelXp}`}
             </span>
             <span className="truncate tabular-nums">
-              {kid.level.nextRankTitle && kid.level.nextRankLevel === kid.level.level + 1
-                ? `つぎ: ${kid.level.nextRankTitle}（あと ${kid.level.nextLevelXp - kid.level.currentXp} pt）`
-                : `LV.${kid.level.level + 1} まであと ${kid.level.nextLevelXp - kid.level.currentXp} pt`}
+              {kid.level.level >= MAX_LEVEL
+                ? '最高階級到達！'
+                : kid.level.nextRankTitle && kid.level.nextRankLevel === kid.level.level + 1
+                  ? `つぎ: ${kid.level.nextRankTitle}（あと ${kid.level.nextLevelXp - kid.level.currentXp} pt）`
+                  : `LV.${kid.level.level + 1} まであと ${kid.level.nextLevelXp - kid.level.currentXp} pt`}
             </span>
           </div>
           <div className="progress-track">

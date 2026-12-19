@@ -106,10 +106,13 @@ export function xpRequiredForLevel(level: number): number {
   return Math.min(15 + (level - 1) * 10, 150);
 }
 
+export const MAX_LEVEL = 999;
+
 /**
- * 全37階級ランクテーブル（LV.1〜LV.30は1レベルごとに昇格、以降もLV.60まで継続）
+ * 全75階級ランクテーブル（LV.1 〜 LV.999 までカンストせずに駆け上がれる構成）
  */
 export const RANK_TIERS: RankTier[] = [
+  // LV.1 - LV.30 (1レベルごとに昇格)
   { minLevel: 1, title: 'ルーキー', group: 'ビギナー' },
   { minLevel: 2, title: 'ルーキー＋', group: 'ビギナー' },
   { minLevel: 3, title: 'チャレンジャー', group: 'ビギナー' },
@@ -140,21 +143,69 @@ export const RANK_TIERS: RankTier[] = [
   { minLevel: 28, title: 'チャンピオン', group: 'チャンピオン' },
   { minLevel: 29, title: 'グランドチャンピオン', group: 'チャンピオン' },
   { minLevel: 30, title: 'ロイヤルエース', group: 'チャンピオン' },
+
+  // LV.32 - LV.95 (コスモ・アストラル帯)
   { minLevel: 32, title: 'コスモスター', group: 'コスモ' },
   { minLevel: 35, title: 'ギャラクシー', group: 'コスモ' },
   { minLevel: 38, title: 'ノヴァ', group: 'コスモ' },
   { minLevel: 41, title: 'スーパーノヴァ', group: 'コスモ' },
-  { minLevel: 45, title: 'レジェンド', group: 'レジェンド' },
-  { minLevel: 50, title: 'レジェンド EX', group: 'レジェンド' },
-  { minLevel: 60, title: 'インフィニティ', group: 'レジェンド' },
+  { minLevel: 44, title: 'メテオ', group: 'コスモ' },
+  { minLevel: 47, title: 'コメット', group: 'コスモ' },
+  { minLevel: 50, title: 'ステラマスター', group: 'コスモ' },
+  { minLevel: 55, title: 'オーロラ', group: 'アストラル' },
+  { minLevel: 60, title: 'プリズム', group: 'アストラル' },
+  { minLevel: 65, title: 'ミラージュ', group: 'アストラル' },
+  { minLevel: 70, title: 'エクリプス', group: 'アストラル' },
+  { minLevel: 75, title: 'セレスティアル', group: 'アストラル' },
+  { minLevel: 80, title: 'ソラリス', group: 'アストラル' },
+  { minLevel: 85, title: 'ルナリス', group: 'アストラル' },
+  { minLevel: 90, title: 'ヴァルキリー', group: 'アストラル' },
+  { minLevel: 95, title: 'アストラルキング', group: 'アストラル' },
+
+  // LV.100 - LV.499 (レジェンド・ミシック・ディメンション帯)
+  { minLevel: 100, title: 'センチュリオン', group: 'センチュリー' },
+  { minLevel: 110, title: 'レジェンド I', group: 'レジェンド' },
+  { minLevel: 120, title: 'レジェンド II', group: 'レジェンド' },
+  { minLevel: 130, title: 'レジェンド III', group: 'レジェンド' },
+  { minLevel: 140, title: 'レジェンド EX', group: 'レジェンド' },
+  { minLevel: 150, title: 'ミシック I', group: 'ミシック' },
+  { minLevel: 165, title: 'ミシック II', group: 'ミシック' },
+  { minLevel: 180, title: 'ミシック EX', group: 'ミシック' },
+  { minLevel: 200, title: 'ダブルセンチュリー', group: 'クラウン' },
+  { minLevel: 225, title: 'エンペラー', group: 'クラウン' },
+  { minLevel: 250, title: 'グランドエンペラー', group: 'クラウン' },
+  { minLevel: 275, title: 'ロイヤルクラウン', group: 'クラウン' },
+  { minLevel: 300, title: 'トライスター', group: 'ネビュラ' },
+  { minLevel: 330, title: 'ネビュラ', group: 'ネビュラ' },
+  { minLevel: 360, title: 'クエーサー', group: 'ネビュラ' },
+  { minLevel: 400, title: 'フォースマスター', group: 'ディメンション' },
+  { minLevel: 450, title: 'クロノス', group: 'ディメンション' },
+
+  // LV.500 - LV.999 (ハーフミレニアム〜エターナル999)
+  { minLevel: 500, title: 'ハーフミレニアム', group: 'ミレニアム' },
+  { minLevel: 550, title: 'アペックス', group: 'ミレニアム' },
+  { minLevel: 600, title: 'オリジン', group: 'オリジン' },
+  { minLevel: 650, title: 'クォンタム', group: 'オリジン' },
+  { minLevel: 700, title: 'セブンスター', group: 'アルティメット' },
+  { minLevel: 777, title: 'ラッキー 777', group: 'アルティメット' },
+  { minLevel: 800, title: 'インフィニティ I', group: 'インフィニティ' },
+  { minLevel: 850, title: 'インフィニティ II', group: 'インフィニティ' },
+  { minLevel: 900, title: 'アルカディア', group: 'ファイナル' },
+  { minLevel: 950, title: 'ゼロポイント', group: 'ファイナル' },
+  { minLevel: 990, title: 'ラストチャレンジャー', group: 'ファイナル' },
+  { minLevel: 999, title: 'エターナル 999', group: 'MAX' },
 ];
 
+const XP_AT_LV15 = 1120; // sum_{lv=1..14} (15 + (lv-1)*10)
+
 export function totalXpForLevel(targetLevel: number): number {
-  let sum = 0;
-  for (let lv = 1; lv < targetLevel; lv++) {
-    sum += xpRequiredForLevel(lv);
+  const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(targetLevel)));
+  if (lv <= 15) {
+    let sum = 0;
+    for (let i = 1; i < lv; i++) sum += xpRequiredForLevel(i);
+    return sum;
   }
-  return sum;
+  return XP_AT_LV15 + (lv - 15) * 150;
 }
 
 export function getRpgTitle(level: number): string {
@@ -172,27 +223,49 @@ export function getNextRankTier(level: number): RankTier | null {
 
 export function calculateLevelProgress(totalXpInput: number): LevelProgress {
   const totalXp = Math.max(0, Math.floor(totalXpInput));
+  const maxXp = totalXpForLevel(MAX_LEVEL);
+
+  if (totalXp >= maxXp) {
+    return {
+      level: MAX_LEVEL,
+      title: getRpgTitle(MAX_LEVEL),
+      nextRankLevel: null,
+      nextRankTitle: null,
+      currentXp: 150,
+      nextLevelXp: 150,
+      progressPercent: 100,
+      totalXp,
+    };
+  }
+
   let level = 1;
   let remaining = totalXp;
 
-  while (true) {
-    const needed = xpRequiredForLevel(level);
-    if (remaining < needed) {
-      const nextRank = getNextRankTier(level);
-      return {
-        level,
-        title: getRpgTitle(level),
-        nextRankLevel: nextRank ? nextRank.minLevel : null,
-        nextRankTitle: nextRank ? nextRank.title : null,
-        currentXp: remaining,
-        nextLevelXp: needed,
-        progressPercent: Math.min(100, Math.round((remaining / needed) * 100)),
-        totalXp,
-      };
+  if (totalXp >= XP_AT_LV15) {
+    const extraLevels = Math.floor((totalXp - XP_AT_LV15) / 150);
+    level = 15 + extraLevels;
+    remaining = (totalXp - XP_AT_LV15) % 150;
+  } else {
+    while (true) {
+      const needed = xpRequiredForLevel(level);
+      if (remaining < needed) break;
+      remaining -= needed;
+      level += 1;
     }
-    remaining -= needed;
-    level += 1;
   }
+
+  const needed = xpRequiredForLevel(level);
+  const nextRank = getNextRankTier(level);
+  return {
+    level,
+    title: getRpgTitle(level),
+    nextRankLevel: nextRank ? nextRank.minLevel : null,
+    nextRankTitle: nextRank ? nextRank.title : null,
+    currentXp: remaining,
+    nextLevelXp: needed,
+    progressPercent: Math.min(100, Math.round((remaining / needed) * 100)),
+    totalXp,
+  };
 }
 
 /**

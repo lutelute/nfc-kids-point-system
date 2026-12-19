@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RANK_TIERS, totalXpForLevel } from '../../shared/rpg';
+import { MAX_LEVEL, RANK_TIERS, totalXpForLevel } from '../../shared/rpg';
 import type { KidDashboardStats, KidDetailResponse } from '../../shared/types';
 import { api } from '../lib/api';
 import { KID_COLOR_PALETTES } from '../lib/theme';
@@ -8,6 +8,17 @@ import { DetailBarChart, DetailLineChart } from './RpgCharts';
 
 const HOUR_LABELS = Array.from({ length: 24 }, (_, h) => `${h}時`);
 const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
+
+type RankRangeFilter = 'near' | '1-30' | '31-99' | '100-499' | '500-999' | 'all';
+
+const RANK_RANGE_TABS: { id: RankRangeFilter; label: string }[] = [
+  { id: 'near', label: '現在地' },
+  { id: '1-30', label: 'LV.1〜30' },
+  { id: '31-99', label: 'LV.31〜99' },
+  { id: '100-499', label: 'LV.100〜499' },
+  { id: '500-999', label: 'LV.500〜999' },
+  { id: 'all', label: `すべて (${RANK_TIERS.length})` },
+];
 
 export function KidDetailView({
   kidId,
@@ -32,7 +43,7 @@ export function KidDetailView({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [showAllRanks, setShowAllRanks] = useState(false);
+  const [rankRange, setRankRange] = useState<RankRangeFilter>('near');
 
   useEffect(() => {
     let active = true;
@@ -182,12 +193,16 @@ export function KidDetailView({
         <div className="mt-6">
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
             <span className="font-display font-medium">
-              XP {kid.level.currentXp} / {kid.level.nextLevelXp}
+              {kid.level.level >= MAX_LEVEL
+                ? `MAX LEVEL（LV.${MAX_LEVEL} 最高到達）`
+                : `XP ${kid.level.currentXp} / ${kid.level.nextLevelXp}`}
             </span>
             <span>
-              {kid.level.nextRankTitle && kid.level.nextRankLevel === kid.level.level + 1
-                ? `次の階級「${kid.level.nextRankTitle}」まであと ${kid.level.nextLevelXp - kid.level.currentXp} pt`
-                : `LV.${kid.level.level + 1} まであと ${kid.level.nextLevelXp - kid.level.currentXp} pt`}
+              {kid.level.level >= MAX_LEVEL
+                ? `累計 ${kid.totalEarned.toLocaleString()} pt 達成！`
+                : kid.level.nextRankTitle && kid.level.nextRankLevel === kid.level.level + 1
+                  ? `次の階級「${kid.level.nextRankTitle}」まであと ${kid.level.nextLevelXp - kid.level.currentXp} pt`
+                  : `LV.${kid.level.level + 1} まであと ${kid.level.nextLevelXp - kid.level.currentXp} pt`}
             </span>
           </div>
           <div className="progress-track">
@@ -202,11 +217,13 @@ export function KidDetailView({
         </div>
       </section>
 
-      {/* 37-Tier Rank Ladder */}
+      {/* 75-Tier Rank Ladder (LV.1 - LV.999) */}
       <section className="card p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold">階級ランク一覧（全{RANK_TIERS.length}階級）</h3>
+            <h3 className="text-sm font-bold">
+              階級ランク一覧（全{RANK_TIERS.length}階級 · MAX LV.{MAX_LEVEL}）
+            </h3>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               現在 <strong style={{ color: palette.hex }}>LV.{String(kid.level.level).padStart(2, '0')} {kid.level.title}</strong>
               {kid.level.nextRankTitle && kid.level.nextRankLevel
@@ -214,13 +231,36 @@ export function KidDetailView({
                 : '（最高階級に到達！）'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowAllRanks((v) => !v)}
-            className="btn px-3 py-1.5 text-xs"
-          >
-            {showAllRanks ? '現在地まわりだけ表示' : `全${RANK_TIERS.length}階級をすべて見る`}
-          </button>
+        </div>
+
+        {/* Range Filter Tabs */}
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {RANK_RANGE_TABS.map((tab) => {
+            const active = rankRange === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setRankRange(tab.id)}
+                className={`font-display cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  active
+                    ? ''
+                    : 'border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
+                }`}
+                style={
+                  active
+                    ? {
+                        borderColor: palette.hex,
+                        backgroundColor: palette.softBg,
+                        color: palette.hex,
+                      }
+                    : undefined
+                }
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {(() => {
@@ -228,9 +268,22 @@ export function KidDetailView({
             (best, tier, idx) => (kid.level.level >= tier.minLevel ? idx : best),
             0,
           );
-          const visibleTiers = showAllRanks
-            ? RANK_TIERS
-            : RANK_TIERS.slice(Math.max(0, currentIdx - 2), Math.min(RANK_TIERS.length, currentIdx + 6));
+          const visibleTiers = (() => {
+            switch (rankRange) {
+              case 'near':
+                return RANK_TIERS.slice(Math.max(0, currentIdx - 2), Math.min(RANK_TIERS.length, currentIdx + 6));
+              case '1-30':
+                return RANK_TIERS.filter((t) => t.minLevel >= 1 && t.minLevel <= 30);
+              case '31-99':
+                return RANK_TIERS.filter((t) => t.minLevel >= 31 && t.minLevel <= 99);
+              case '100-499':
+                return RANK_TIERS.filter((t) => t.minLevel >= 100 && t.minLevel <= 499);
+              case '500-999':
+                return RANK_TIERS.filter((t) => t.minLevel >= 500 && t.minLevel <= 999);
+              case 'all':
+                return RANK_TIERS;
+            }
+          })();
 
           return (
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -251,14 +304,14 @@ export function KidDetailView({
                     }`}
                     style={isCurrent ? { borderColor: palette.hex } : undefined}
                   >
-                    <div className="flex items-center justify-between text-[10px]">
+                    <div className="flex items-center justify-between gap-1 text-[10px]">
                       <span
-                        className="font-display font-bold"
+                        className="font-display shrink-0 font-bold tabular-nums"
                         style={{ color: isCurrent || isCleared ? palette.hex : 'var(--text-muted)' }}
                       >
                         LV.{String(tier.minLevel).padStart(2, '0')}
                       </span>
-                      <span className="font-display font-bold text-[var(--text-faint)]">
+                      <span className="font-display truncate font-bold text-[var(--text-faint)] tabular-nums">
                         {isCurrent ? 'NOW' : isCleared ? 'CLEAR' : `${reqXp.toLocaleString()}pt`}
                       </span>
                     </div>
