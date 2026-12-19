@@ -24,10 +24,16 @@ describe('RPG level & progression engine', () => {
     const lv3 = calculateLevelProgress(40);
     expect(lv3.level).toBe(3);
     expect(lv3.title).toBe('チャレンジャー');
+    expect(lv3.nextRankTitle).toBe('ランナー');
 
     const lv5 = calculateLevelProgress(120);
     expect(lv5.level).toBe(5);
-    expect(lv5.title).toBe('スター');
+    expect(lv5.title).toBe('スプリンター');
+
+    const lv17 = calculateLevelProgress(1537);
+    expect(lv17.level).toBe(17);
+    expect(lv17.title).toBe('サファイア');
+    expect(lv17.nextRankTitle).toBe('ルビー');
   });
 
   it('computes JST dates and exact 3-day / 7-day boundaries without timezone drift', () => {

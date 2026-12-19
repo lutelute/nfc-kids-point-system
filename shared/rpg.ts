@@ -1,4 +1,4 @@
-import type { BadgeInfo, DailySeriesPoint, LevelProgress, PointEventRow } from './types';
+import type { BadgeInfo, DailySeriesPoint, LevelProgress, PointEventRow, RankTier } from './types';
 
 export const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
@@ -106,14 +106,68 @@ export function xpRequiredForLevel(level: number): number {
   return Math.min(15 + (level - 1) * 10, 150);
 }
 
+/**
+ * 全37階級ランクテーブル（LV.1〜LV.30は1レベルごとに昇格、以降もLV.60まで継続）
+ */
+export const RANK_TIERS: RankTier[] = [
+  { minLevel: 1, title: 'ルーキー', group: 'ビギナー' },
+  { minLevel: 2, title: 'ルーキー＋', group: 'ビギナー' },
+  { minLevel: 3, title: 'チャレンジャー', group: 'ビギナー' },
+  { minLevel: 4, title: 'ランナー', group: 'ビギナー' },
+  { minLevel: 5, title: 'スプリンター', group: 'ビギナー' },
+  { minLevel: 6, title: 'ブロンズ', group: 'ブロンズ' },
+  { minLevel: 7, title: 'ブロンズエース', group: 'ブロンズ' },
+  { minLevel: 8, title: 'シルバー', group: 'シルバー' },
+  { minLevel: 9, title: 'シルバースター', group: 'シルバー' },
+  { minLevel: 10, title: 'シルバーエース', group: 'シルバー' },
+  { minLevel: 11, title: 'ゴールド', group: 'ゴールド' },
+  { minLevel: 12, title: 'ゴールドスター', group: 'ゴールド' },
+  { minLevel: 13, title: 'ゴールドエース', group: 'ゴールド' },
+  { minLevel: 14, title: 'プラチナ', group: 'プラチナ' },
+  { minLevel: 15, title: 'プラチナスター', group: 'プラチナ' },
+  { minLevel: 16, title: 'エメラルド', group: 'ジュエル' },
+  { minLevel: 17, title: 'サファイア', group: 'ジュエル' },
+  { minLevel: 18, title: 'ルビー', group: 'ジュエル' },
+  { minLevel: 19, title: 'ダイヤモンド', group: 'ジュエル' },
+  { minLevel: 20, title: 'ダイヤマスター', group: 'ジュエル' },
+  { minLevel: 21, title: 'マスター I', group: 'マスター' },
+  { minLevel: 22, title: 'マスター II', group: 'マスター' },
+  { minLevel: 23, title: 'マスター III', group: 'マスター' },
+  { minLevel: 24, title: 'グランドマスター', group: 'マスター' },
+  { minLevel: 25, title: 'スーパースター', group: 'スター' },
+  { minLevel: 26, title: 'ヒーロー', group: 'スター' },
+  { minLevel: 27, title: 'スーパーヒーロー', group: 'スター' },
+  { minLevel: 28, title: 'チャンピオン', group: 'チャンピオン' },
+  { minLevel: 29, title: 'グランドチャンピオン', group: 'チャンピオン' },
+  { minLevel: 30, title: 'ロイヤルエース', group: 'チャンピオン' },
+  { minLevel: 32, title: 'コスモスター', group: 'コスモ' },
+  { minLevel: 35, title: 'ギャラクシー', group: 'コスモ' },
+  { minLevel: 38, title: 'ノヴァ', group: 'コスモ' },
+  { minLevel: 41, title: 'スーパーノヴァ', group: 'コスモ' },
+  { minLevel: 45, title: 'レジェンド', group: 'レジェンド' },
+  { minLevel: 50, title: 'レジェンド EX', group: 'レジェンド' },
+  { minLevel: 60, title: 'インフィニティ', group: 'レジェンド' },
+];
+
+export function totalXpForLevel(targetLevel: number): number {
+  let sum = 0;
+  for (let lv = 1; lv < targetLevel; lv++) {
+    sum += xpRequiredForLevel(lv);
+  }
+  return sum;
+}
+
 export function getRpgTitle(level: number): string {
-  if (level >= 20) return 'レジェンド';
-  if (level >= 15) return 'チャンピオン';
-  if (level >= 11) return 'マスター';
-  if (level >= 8) return 'エース';
-  if (level >= 5) return 'スター';
-  if (level >= 3) return 'チャレンジャー';
-  return 'ルーキー';
+  let current = RANK_TIERS[0].title;
+  for (const tier of RANK_TIERS) {
+    if (level >= tier.minLevel) current = tier.title;
+    else break;
+  }
+  return current;
+}
+
+export function getNextRankTier(level: number): RankTier | null {
+  return RANK_TIERS.find((t) => t.minLevel > level) ?? null;
 }
 
 export function calculateLevelProgress(totalXpInput: number): LevelProgress {
@@ -124,9 +178,12 @@ export function calculateLevelProgress(totalXpInput: number): LevelProgress {
   while (true) {
     const needed = xpRequiredForLevel(level);
     if (remaining < needed) {
+      const nextRank = getNextRankTier(level);
       return {
         level,
         title: getRpgTitle(level),
+        nextRankLevel: nextRank ? nextRank.minLevel : null,
+        nextRankTitle: nextRank ? nextRank.title : null,
         currentXp: remaining,
         nextLevelXp: needed,
         progressPercent: Math.min(100, Math.round((remaining / needed) * 100)),

@@ -44,9 +44,17 @@ export interface PointEventRow {
   undone_at: string | null;
 }
 
+export interface RankTier {
+  minLevel: number;
+  title: string;
+  group: string;
+}
+
 export interface LevelProgress {
   level: number;
   title: string;
+  nextRankLevel: number | null;
+  nextRankTitle: string | null;
   currentXp: number;
   nextLevelXp: number;
   progressPercent: number;

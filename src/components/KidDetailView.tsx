@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { RANK_TIERS, totalXpForLevel } from '../../shared/rpg';
 import type { KidDashboardStats, KidDetailResponse } from '../../shared/types';
 import { api } from '../lib/api';
 import { KID_COLOR_PALETTES } from '../lib/theme';
@@ -31,6 +32,7 @@ export function KidDetailView({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showAllRanks, setShowAllRanks] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -178,11 +180,15 @@ export function KidDetailView({
         </div>
 
         <div className="mt-6">
-          <div className="mb-1.5 flex items-center justify-between text-xs text-[var(--text-muted)]">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
             <span className="font-display font-medium">
               XP {kid.level.currentXp} / {kid.level.nextLevelXp}
             </span>
-            <span>LV.{kid.level.level + 1} まであと {kid.level.nextLevelXp - kid.level.currentXp} pt</span>
+            <span>
+              {kid.level.nextRankTitle && kid.level.nextRankLevel === kid.level.level + 1
+                ? `次の階級「${kid.level.nextRankTitle}」まであと ${kid.level.nextLevelXp - kid.level.currentXp} pt`
+                : `LV.${kid.level.level + 1} まであと ${kid.level.nextLevelXp - kid.level.currentXp} pt`}
+            </span>
           </div>
           <div className="progress-track">
             <div
@@ -194,6 +200,76 @@ export function KidDetailView({
             />
           </div>
         </div>
+      </section>
+
+      {/* 37-Tier Rank Ladder */}
+      <section className="card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold">階級ランク一覧（全{RANK_TIERS.length}階級）</h3>
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+              現在 <strong style={{ color: palette.hex }}>LV.{String(kid.level.level).padStart(2, '0')} {kid.level.title}</strong>
+              {kid.level.nextRankTitle && kid.level.nextRankLevel
+                ? ` → 次の階級: LV.${String(kid.level.nextRankLevel).padStart(2, '0')} ${kid.level.nextRankTitle}`
+                : '（最高階級に到達！）'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAllRanks((v) => !v)}
+            className="btn px-3 py-1.5 text-xs"
+          >
+            {showAllRanks ? '現在地まわりだけ表示' : `全${RANK_TIERS.length}階級をすべて見る`}
+          </button>
+        </div>
+
+        {(() => {
+          const currentIdx = RANK_TIERS.reduce(
+            (best, tier, idx) => (kid.level.level >= tier.minLevel ? idx : best),
+            0,
+          );
+          const visibleTiers = showAllRanks
+            ? RANK_TIERS
+            : RANK_TIERS.slice(Math.max(0, currentIdx - 2), Math.min(RANK_TIERS.length, currentIdx + 6));
+
+          return (
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {visibleTiers.map((tier) => {
+                const tierIdx = RANK_TIERS.indexOf(tier);
+                const isCurrent = tierIdx === currentIdx;
+                const isCleared = tierIdx < currentIdx;
+                const reqXp = totalXpForLevel(tier.minLevel);
+                return (
+                  <div
+                    key={tier.minLevel}
+                    className={`rounded-xl border px-3 py-2.5 transition ${
+                      isCurrent
+                        ? 'bg-[var(--surface-subtle)]'
+                        : isCleared
+                          ? 'border-[var(--border)] bg-[var(--surface-subtle)]/50'
+                          : 'border-[var(--border)] opacity-55'
+                    }`}
+                    style={isCurrent ? { borderColor: palette.hex } : undefined}
+                  >
+                    <div className="flex items-center justify-between text-[10px]">
+                      <span
+                        className="font-display font-bold"
+                        style={{ color: isCurrent || isCleared ? palette.hex : 'var(--text-muted)' }}
+                      >
+                        LV.{String(tier.minLevel).padStart(2, '0')}
+                      </span>
+                      <span className="font-display font-bold text-[var(--text-faint)]">
+                        {isCurrent ? 'NOW' : isCleared ? 'CLEAR' : `${reqXp.toLocaleString()}pt`}
+                      </span>
+                    </div>
+                    <div className="mt-1 truncate text-xs font-bold">{tier.title}</div>
+                    <div className="text-[10px] text-[var(--text-faint)]">{tier.group}</div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
       </section>
 
       {/* Achievements Grid */}
