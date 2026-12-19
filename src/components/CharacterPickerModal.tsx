@@ -88,12 +88,12 @@ export function CharacterPickerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
-      <div className="card relative max-h-[92vh] w-full max-w-lg overflow-y-auto p-6 shadow-2xl">
+      <div className="card relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-b-none p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-b-2xl sm:p-6">
         <button
           type="button"
           onClick={onClose}

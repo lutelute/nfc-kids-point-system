@@ -32,6 +32,15 @@ export function App() {
     return saved ? saved === 'on' : true;
   });
   const [kioskMode, setKioskMode] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+  const [cardViewOverride, setCardViewOverride] = useState<'compact' | 'detailed' | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const saved = window.localStorage.getItem('qp-card-view');
+    return saved === 'compact' || saved === 'detailed' ? saved : null;
+  });
+  const [showAllRecent, setShowAllRecent] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [selectedKidId, setSelectedKidId] = useState<string | null>(null);
 
@@ -80,6 +89,24 @@ export function App() {
   useEffect(() => {
     window.localStorage.setItem('qp-sound', soundEnabled ? 'on' : 'off');
   }, [soundEnabled]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobileViewport(e.matches);
+    setIsMobileViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const effectiveCardView: 'compact' | 'detailed' = kioskMode
+    ? 'detailed'
+    : (cardViewOverride ?? (isMobileViewport ? 'compact' : 'detailed'));
+
+  const handleSelectCardView = (mode: 'compact' | 'detailed') => {
+    setCardViewOverride(mode);
+    window.localStorage.setItem('qp-card-view', mode);
+  };
 
   const triggerCelebration = useCallback(
     (payload: CelebrationState) => {
@@ -306,12 +333,12 @@ export function App() {
 
       {/* 1-tap Floating Undo Toast */}
       {undoBanner && auth?.adminAuthenticated && (
-        <div className="card fixed right-4 bottom-20 z-50 flex items-center gap-3 px-4 py-2.5 text-xs font-medium shadow-xl sm:bottom-5">
-          <span>{undoBanner.label}</span>
+        <div className="card fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex items-center justify-between gap-3 px-4 py-2.5 text-xs font-medium shadow-xl sm:inset-x-auto sm:right-4 sm:bottom-5 sm:justify-start">
+          <span className="truncate">{undoBanner.label}</span>
           <button
             type="button"
             onClick={() => void handleUndo(undoBanner.eventId, true)}
-            className="btn btn-primary px-3 py-1 text-xs"
+            className="btn btn-primary shrink-0 px-3 py-1 text-xs"
           >
             <MinimalIcon name="undo" size={13} />
             元に戻す
@@ -351,8 +378,8 @@ export function App() {
       )}
 
       {/* Minimalist Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
           {/* Brand Mark */}
           <button
             type="button"
@@ -360,18 +387,18 @@ export function App() {
               setSelectedKidId(null);
               setActiveTab('dashboard');
             }}
-            className="flex cursor-pointer items-center gap-2.5 text-left"
+            className="flex min-w-0 cursor-pointer items-center gap-2 text-left sm:gap-2.5"
           >
-            <img src="/icon.svg" alt="" className="h-9 w-9 rounded-xl shadow-xs" />
-            <div>
-              <div className="font-display text-sm leading-none font-bold tracking-wider">
+            <img src="/icon.svg" alt="" className="h-8 w-8 shrink-0 rounded-xl shadow-xs sm:h-9 sm:w-9" />
+            <div className="min-w-0">
+              <div className="font-display truncate text-xs leading-none font-bold tracking-wider sm:text-sm">
                 KIDS POINTS
               </div>
-              <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <div className="mt-0.5 flex items-center gap-1 text-[10px] text-[var(--text-muted)] sm:gap-1.5">
+                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
                 <span className="font-display">LIVE</span>
                 <span>·</span>
-                <span className="font-display">{dashboard?.serverTimeJst?.slice(5, 16) || '--/-- --:--'}</span>
+                <span className="font-display truncate">{dashboard?.serverTimeJst?.slice(5, 16) || '--/-- --:--'}</span>
               </div>
             </div>
           </button>
@@ -437,7 +464,7 @@ export function App() {
                 setKioskMode((v) => !v);
               }}
               title="TV / iPad 常時表示モード"
-              className={`btn h-8 px-2.5 text-xs ${kioskMode ? 'btn-primary' : ''}`}
+              className={`btn hidden h-8 px-2.5 text-xs sm:inline-flex ${kioskMode ? 'btn-primary' : ''}`}
             >
               <MinimalIcon name="tv" size={14} />
               <span className="hidden md:inline">{kioskMode ? 'TV解除' : 'TVモード'}</span>
@@ -483,7 +510,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`mx-auto px-4 pt-6 ${kioskMode ? 'max-w-[1520px]' : 'max-w-6xl'}`}>
+      <main className={`mx-auto px-3 pt-3 sm:px-4 sm:pt-5 ${kioskMode ? 'max-w-[1520px]' : 'max-w-7xl'}`}>
         {loading && !dashboard ? (
           <div className="card p-12 text-center text-sm text-[var(--text-muted)]">読み込み中...</div>
         ) : error ? (
@@ -547,10 +574,10 @@ export function App() {
               }}
             />
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-3.5 sm:space-y-5">
               {/* Kiosk Live Status Bar */}
               {kioskMode && (
-                <div className="card flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs">
+                <div className="card flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs sm:px-5 sm:py-3">
                   <div className="flex items-center gap-2 font-medium">
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
                     <span>TVモード稼働中 — NFCタグをかざすと即座に反映されます</span>
@@ -562,63 +589,118 @@ export function App() {
                 </div>
               )}
 
-              {/* Editorial Summary Strip */}
-              <section className="card grid grid-cols-2 divide-y divide-[var(--border)] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
-                <div className="px-5 py-4">
-                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                    きょう · {dashboard.summary.todayCount}回
+              {/* Compact 1-Row Summary Strip (4 cols on mobile, 5 cols on tablet/desktop) */}
+              <section className="card grid grid-cols-4 divide-x divide-[var(--border)] sm:grid-cols-5">
+                <div className="px-2 py-2.5 text-center sm:px-5 sm:py-3.5 sm:text-left">
+                  <div className="truncate text-[10px] font-medium text-[var(--text-muted)] sm:text-[11px]">
+                    きょう
+                    <span className="hidden sm:inline"> · {dashboard.summary.todayCount}回</span>
                   </div>
-                  <div className="font-display mt-1 text-2xl font-bold text-emerald-500">
+                  <div className="font-display mt-0.5 text-base leading-tight font-bold text-emerald-500 sm:mt-1 sm:text-2xl">
                     +{dashboard.summary.todayPoints}
-                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
+                    <span className="ml-0.5 text-[10px] font-normal text-[var(--text-muted)] sm:ml-1 sm:text-xs">pt</span>
                   </div>
                 </div>
-                <div className="border-l border-[var(--border)] px-5 py-4 sm:border-l-0">
-                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                    きのう · {dashboard.summary.yesterdayCount}回
+                <div className="px-2 py-2.5 text-center sm:px-5 sm:py-3.5 sm:text-left">
+                  <div className="truncate text-[10px] font-medium text-[var(--text-muted)] sm:text-[11px]">
+                    きのう
+                    <span className="hidden sm:inline"> · {dashboard.summary.yesterdayCount}回</span>
                   </div>
-                  <div className="font-display mt-1 text-2xl font-bold">
+                  <div className="font-display mt-0.5 text-base leading-tight font-bold sm:mt-1 sm:text-2xl">
                     {dashboard.summary.yesterdayPoints}
-                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
+                    <span className="ml-0.5 text-[10px] font-normal text-[var(--text-muted)] sm:ml-1 sm:text-xs">pt</span>
                   </div>
                 </div>
-                <div className="px-5 py-4">
+                <div className="hidden px-5 py-3.5 sm:block">
                   <div className="text-[11px] font-medium text-[var(--text-muted)]">
                     3日間 · {dashboard.summary.threeDaysCount}回
                   </div>
-                  <div className="font-display mt-1 text-2xl font-bold">
+                  <div className="font-display mt-1 text-2xl leading-tight font-bold">
                     {dashboard.summary.threeDaysPoints}
                     <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
                   </div>
                 </div>
-                <div className="border-l border-[var(--border)] px-5 py-4 sm:border-l-0">
-                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                    7日間 · {dashboard.summary.sevenDaysCount}回
+                <div className="px-2 py-2.5 text-center sm:px-5 sm:py-3.5 sm:text-left">
+                  <div className="truncate text-[10px] font-medium text-[var(--text-muted)] sm:text-[11px]">
+                    7日間
+                    <span className="hidden sm:inline"> · {dashboard.summary.sevenDaysCount}回</span>
                   </div>
-                  <div className="font-display mt-1 text-2xl font-bold">
+                  <div className="font-display mt-0.5 text-base leading-tight font-bold sm:mt-1 sm:text-2xl">
                     {dashboard.summary.sevenDaysPoints}
-                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
+                    <span className="ml-0.5 text-[10px] font-normal text-[var(--text-muted)] sm:ml-1 sm:text-xs">pt</span>
                   </div>
                 </div>
-                <div className="col-span-2 px-5 py-4 sm:col-span-1">
-                  <div className="text-[11px] font-medium text-[var(--text-muted)]">残高合計</div>
-                  <div className="font-display mt-1 text-2xl font-bold">
-                    {dashboard.summary.totalBalance}
-                    <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">pt</span>
+                <div className="px-2 py-2.5 text-center sm:px-5 sm:py-3.5 sm:text-left">
+                  <div className="truncate text-[10px] font-medium text-[var(--text-muted)] sm:text-[11px]">
+                    <span className="sm:hidden">残高計</span>
+                    <span className="hidden sm:inline">残高合計</span>
+                  </div>
+                  <div className="font-display mt-0.5 text-base leading-tight font-bold sm:mt-1 sm:text-2xl">
+                    {dashboard.summary.totalBalance.toLocaleString()}
+                    <span className="ml-0.5 text-[10px] font-normal text-[var(--text-muted)] sm:ml-1 sm:text-xs">pt</span>
                   </div>
                 </div>
               </section>
 
+              {/* Members Section Header + View Switcher */}
+              {dashboard.kids.length > 0 && !kioskMode && (
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-muted)]">
+                    <span>メンバー</span>
+                    <span className="font-display rounded-md bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px]">
+                      {dashboard.kids.length}
+                    </span>
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="表示切替"
+                    className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-0.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCardView('compact')}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
+                        effectiveCardView === 'compact'
+                          ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      <MinimalIcon name="grid" size={12} />
+                      一覧
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCardView('detailed')}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
+                        effectiveCardView === 'detailed'
+                          ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      <MinimalIcon name="chart" size={12} />
+                      グラフ
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Member Cards Grid */}
               {dashboard.kids.length === 0 ? (
-                <div className="card p-12 text-center">
+                <div className="card p-10 text-center sm:p-12">
                   <h2 className="text-base font-bold">メンバーがまだ登録されていません</h2>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">
                     NFCタグをスキャンするか、「設定」タブからメンバーを追加・CSV移行してください。
                   </p>
                 </div>
               ) : (
-                <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <section
+                  className={
+                    effectiveCardView === 'compact'
+                      ? 'grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-4'
+                      : 'grid grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-2 xl:grid-cols-4'
+                  }
+                >
                   {dashboard.kids.map((kid) => (
                     <KidCard
                       key={kid.id}
@@ -627,6 +709,7 @@ export function App() {
                       isDark={isDark}
                       isAdmin={Boolean(auth?.adminAuthenticated)}
                       kioskMode={kioskMode}
+                      compact={effectiveCardView === 'compact'}
                       busyKidId={busyKidId}
                       onSelect={(id) => setSelectedKidId(id)}
                       onCustomize={(k) => setCustomizingKid(k)}
@@ -637,65 +720,78 @@ export function App() {
               )}
 
               {/* Clean Activity Timeline */}
-              <section className="card p-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-sm font-bold">最近の記録</h2>
-                  <span className="font-display text-xs text-[var(--text-muted)]">
-                    TOTAL {dashboard.summary.totalEarned} pt
+              <section className="card p-3.5 sm:p-5">
+                <div className="mb-2.5 flex items-center justify-between sm:mb-3.5">
+                  <h2 className="text-xs font-bold sm:text-sm">最近の記録</h2>
+                  <span className="font-display text-[11px] text-[var(--text-muted)] sm:text-xs">
+                    累計 {dashboard.summary.totalEarned.toLocaleString()} pt
                   </span>
                 </div>
                 {dashboard.recentEvents.length === 0 ? (
                   <p className="py-4 text-center text-xs text-[var(--text-muted)]">まだ記録がありません</p>
                 ) : (
-                  <div className="divide-y divide-[var(--border)]">
-                    {dashboard.recentEvents.slice(0, kioskMode ? 6 : 12).map((ev) => {
-                      const isRedeem = ev.eventType === 'redeem' || ev.points < 0;
-                      const cleanNote = (ev.note || '')
-                        .replace(/\s*と交換$/, '')
-                        .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]+\s*/u, '')
-                        .trim();
+                  <>
+                    <div className="divide-y divide-[var(--border)]">
+                      {dashboard.recentEvents
+                        .slice(0, kioskMode ? 6 : showAllRecent ? 12 : isMobileViewport ? 5 : 10)
+                        .map((ev) => {
+                          const isRedeem = ev.eventType === 'redeem' || ev.points < 0;
+                          const cleanNote = (ev.note || '')
+                            .replace(/\s*と交換$/, '')
+                            .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]+\s*/u, '')
+                            .trim();
 
-                      return (
-                        <div key={ev.id} className="flex items-center justify-between gap-3 py-3">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <MemberAvatar avatar={ev.kidAvatar} color={ev.kidColor} size={32} />
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-baseline gap-2 text-sm">
-                                <span className="font-bold">{ev.kidName}</span>
-                                <span className="truncate text-[var(--text-muted)]">
-                                  {cleanNote || (isRedeem ? 'ごほうび交換' : 'ポイント獲得')}
-                                </span>
+                          return (
+                            <div key={ev.id} className="flex items-center justify-between gap-2.5 py-2 sm:gap-3 sm:py-2.5">
+                              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                                <MemberAvatar avatar={ev.kidAvatar} color={ev.kidColor} size={28} />
+                                <div className="min-w-0">
+                                  <div className="flex items-baseline gap-1.5 text-xs sm:gap-2 sm:text-sm">
+                                    <span className="shrink-0 font-bold">{ev.kidName}</span>
+                                    <span className="truncate text-[var(--text-muted)]">
+                                      {cleanNote || (isRedeem ? 'ごほうび交換' : 'ポイント獲得')}
+                                    </span>
+                                  </div>
+                                  <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-faint)] sm:gap-2 sm:text-[11px]">
+                                    <span>{ev.createdAtJst.slice(5, 16)}</span>
+                                    <span className="uppercase">{ev.source}</span>
+                                  </div>
+                                </div>
                               </div>
-                              <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[var(--text-faint)]">
-                                <span>{ev.createdAtJst.slice(5, 16)}</span>
-                                <span className="uppercase">{ev.source}</span>
+
+                              <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+                                <span
+                                  className={`font-display text-xs font-bold sm:text-sm ${
+                                    isRedeem ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'
+                                  }`}
+                                >
+                                  {ev.points > 0 ? `+${ev.points} pt` : `${ev.points} pt`}
+                                </span>
+                                {auth?.adminAuthenticated && !kioskMode && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleUndo(ev.id)}
+                                    title="取り消す"
+                                    className="btn px-2 py-0.5 text-[10px] sm:py-1 sm:text-[11px]"
+                                  >
+                                    取消
+                                  </button>
+                                )}
                               </div>
                             </div>
-                          </div>
-
-                          <div className="flex shrink-0 items-center gap-2.5">
-                            <span
-                              className={`font-display text-sm font-bold ${
-                                isRedeem ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'
-                              }`}
-                            >
-                              {ev.points > 0 ? `+${ev.points} pt` : `${ev.points} pt`}
-                            </span>
-                            {auth?.adminAuthenticated && !kioskMode && (
-                              <button
-                                type="button"
-                                onClick={() => void handleUndo(ev.id)}
-                                title="取り消す"
-                                className="btn px-2 py-1 text-[11px]"
-                              >
-                                取消
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                          );
+                        })}
+                    </div>
+                    {!kioskMode && dashboard.recentEvents.length > (isMobileViewport ? 5 : 10) && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllRecent((v) => !v)}
+                        className="btn mt-2.5 w-full py-1.5 text-[11px] text-[var(--text-muted)]"
+                      >
+                        {showAllRecent ? '折りたたむ' : `さらに表示（全${Math.min(12, dashboard.recentEvents.length)}件）`}
+                      </button>
+                    )}
+                  </>
                 )}
               </section>
             </div>

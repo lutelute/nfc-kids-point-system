@@ -125,7 +125,7 @@ export function MiniTrendChart({
   }, [series, color, todayDate, isDark]);
 
   return (
-    <div className="relative h-28 w-full">
+    <div className="relative h-24 w-full sm:h-28">
       <canvas key={isDark ? 'dark' : 'light'} ref={canvasRef} />
     </div>
   );
@@ -222,7 +222,7 @@ export function DetailLineChart({
   }, [series, color, todayDate, isDark]);
 
   return (
-    <div className="relative h-56 w-full">
+    <div className="relative h-44 w-full sm:h-56">
       <canvas key={isDark ? 'dark' : 'light'} ref={canvasRef} />
     </div>
   );
@@ -302,7 +302,7 @@ export function DetailBarChart({
   }, [labels, values, barColor, isDark]);
 
   return (
-    <div className="relative h-52 w-full">
+    <div className="relative h-40 w-full sm:h-52">
       <canvas key={isDark ? 'dark' : 'light'} ref={canvasRef} />
     </div>
   );

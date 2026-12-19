@@ -574,7 +574,9 @@ export function MinimalIcon({
     | 'camera'
     | 'nfc'
     | 'coin'
-    | 'pencil';
+    | 'pencil'
+    | 'grid'
+    | 'chart';
   size?: number;
 }) {
   const p = {
@@ -714,6 +716,22 @@ export function MinimalIcon({
       return (
         <svg {...p}>
           <path d="M12 5v14M5 12h14" />
+        </svg>
+      );
+    case 'grid':
+      return (
+        <svg {...p}>
+          <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
+          <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
+          <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
+          <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
+        </svg>
+      );
+    case 'chart':
+      return (
+        <svg {...p}>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M7 15l3-3.5 3 2.5 4-5" />
         </svg>
       );
   }

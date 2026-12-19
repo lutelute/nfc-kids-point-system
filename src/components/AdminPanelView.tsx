@@ -122,7 +122,7 @@ export function AdminPanelView({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {statusMsg && (
         <div
           className={`rounded-xl border px-4 py-3 text-xs font-bold ${
@@ -136,7 +136,7 @@ export function AdminPanelView({
       )}
 
       {/* 1. Manual Point Adjustment */}
-      <section className="card p-6">
+      <section className="card p-4 sm:p-6">
         <h3 className="text-sm font-bold">手動ポイント付与・調整</h3>
         <div className="mt-4 grid gap-2.5 sm:grid-cols-4">
           <select
@@ -214,9 +214,9 @@ export function AdminPanelView({
       </section>
 
       {/* 2. Members + NFC Tags & Rewards */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Members CRUD */}
-        <section className="card p-6">
+        <section className="card p-4 sm:p-6">
           <h3 className="text-sm font-bold">メンバー管理</h3>
 
           <div className="mt-4 space-y-3">
@@ -465,8 +465,8 @@ export function AdminPanelView({
         </section>
 
         {/* Right Column: NFC Tags & Rewards */}
-        <div className="space-y-6">
-          <section className="card p-6">
+        <div className="space-y-4 sm:space-y-6">
+          <section className="card p-4 sm:p-6">
             <h3 className="text-sm font-bold">NFCタグ紐付け</h3>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               <select
@@ -515,7 +515,7 @@ export function AdminPanelView({
             </button>
           </section>
 
-          <section className="card p-6">
+          <section className="card p-4 sm:p-6">
             <h3 className="text-sm font-bold">ごほうび管理</h3>
             <div className="mt-3 space-y-2.5">
               <div className="flex flex-wrap gap-1">
@@ -611,7 +611,7 @@ export function AdminPanelView({
       </div>
 
       {/* 3. iPhone NFC Shortcut Helper */}
-      <section className="card p-6">
+      <section className="card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold">iPhone NFC オートメーション連携</h3>
           <span
@@ -642,8 +642,8 @@ export function AdminPanelView({
                       <MemberAvatar avatar={k.avatar} color={k.color} size={26} />
                       <span className="text-xs font-bold">{k.name}</span>
                     </div>
-                    <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-                      <code className="card-subtle max-w-full truncate px-2.5 py-1 font-mono text-[11px]">
+                    <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:flex-1 sm:justify-end">
+                      <code className="card-subtle min-w-0 flex-1 truncate px-2.5 py-1 font-mono text-[11px] sm:flex-initial">
                         {memberUrl}
                       </code>
                       <button
@@ -744,7 +744,7 @@ X-API-Key: <Cloudflare に設定した API_KEY>`}
       </section>
 
       {/* 4. Legacy Sheets CSV Import & Export */}
-      <section className="card p-6">
+      <section className="card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-bold">Google スプレッドシート CSV 移行・バックアップ</h3>
           <a href="/api/admin/export-csv" className="btn px-3.5 py-1.5 text-xs">
@@ -789,7 +789,7 @@ X-API-Key: <Cloudflare に設定した API_KEY>`}
               value={csvFallbackName}
               onChange={(e) => setCsvFallbackName(e.target.value)}
               placeholder="タグ名が空のときの補完名（任意）"
-              className="field min-w-64 flex-1 text-xs sm:flex-initial"
+              className="field w-full min-w-0 text-xs sm:w-64"
             />
           </div>
 
