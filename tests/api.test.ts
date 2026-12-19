@@ -128,6 +128,14 @@ describe('Auth & security guards', () => {
     expect(res.status).toBe(401);
   });
 
+  it('returns readiness check on per-member GET /api/points/:tag', async () => {
+    const res = await app.request('/api/points/tag001?apiKey=super-secret-nfc-key', {}, dummyEnv);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.authorized).toBe(true);
+    expect(json.tag).toBe('tag001');
+  });
+
   it('validates preset avatars and base64 image data URLs safely', () => {
     expect(sanitizeAvatar('art:dino', '⭐')).toBe('art:dino');
     expect(sanitizeAvatar('data:image/webp;base64,UklGRh4AAABXRUJQ', '⭐')).toBe(

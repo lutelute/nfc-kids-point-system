@@ -625,10 +625,41 @@ export function AdminPanelView({
           </span>
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-          ショートカットの「Webの内容を取得」の URL を下記へ差し替え、ヘッダに{' '}
-          <code className="card-subtle px-1.5 py-0.5 font-mono">X-API-Key</code>{' '}
-          を追加するだけでそのまま高速化できます。
+          ショートカットの「Webの内容を取得」（方法: <strong>POST</strong>）の URL を各メンバーの専用リンクへ差し替えるだけで即反映されます。
         </p>
+
+        {/* Per-Member Dedicated Links */}
+        {kids.length > 0 && (
+          <div className="mt-4 space-y-2">
+            <div className="text-[11px] font-bold text-[var(--text-muted)]">メンバー別 専用 POST URL</div>
+            <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
+              {kids.map((k) => {
+                const tag = k.nfcTags[0]?.nfcId || k.name;
+                const memberUrl = `${apiEndpoint}/${encodeURIComponent(tag)}?apiKey=<API_KEY>`;
+                return (
+                  <div key={k.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <MemberAvatar avatar={k.avatar} color={k.color} size={26} />
+                      <span className="text-xs font-bold">{k.name}</span>
+                    </div>
+                    <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                      <code className="card-subtle max-w-full truncate px-2.5 py-1 font-mono text-[11px]">
+                        {memberUrl}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => copyText(`url-${k.id}`, memberUrl)}
+                        className="btn shrink-0 px-2.5 py-1 text-[11px]"
+                      >
+                        {copiedField === `url-${k.id}` ? 'コピー済' : 'コピー'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div className="space-y-3">

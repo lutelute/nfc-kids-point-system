@@ -300,13 +300,13 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 sm:pb-16">
       <ConfettiCanvas burstKey={confettiState.key} intense={confettiState.intense} />
       <CelebrationOverlay celebration={celebration} />
 
       {/* 1-tap Floating Undo Toast */}
       {undoBanner && auth?.adminAuthenticated && (
-        <div className="card fixed right-5 bottom-5 z-50 flex items-center gap-3 px-4 py-2.5 text-xs font-medium shadow-xl">
+        <div className="card fixed right-4 bottom-20 z-50 flex items-center gap-3 px-4 py-2.5 text-xs font-medium shadow-xl sm:bottom-5">
           <span>{undoBanner.label}</span>
           <button
             type="button"
@@ -351,8 +351,8 @@ export function App() {
       )}
 
       {/* Minimalist Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
           {/* Brand Mark */}
           <button
             type="button"
@@ -362,11 +362,7 @@ export function App() {
             }}
             className="flex cursor-pointer items-center gap-2.5 text-left"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--text)] text-[var(--surface)]">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="12 2 15.1 8.4 22 9.4 17 14.2 18.2 21 12 17.8 5.8 21 7 14.2 2 9.4 8.9 8.4 12 2" />
-              </svg>
-            </span>
+            <img src="/icon.svg" alt="" className="h-9 w-9 rounded-xl shadow-xs" />
             <div>
               <div className="font-display text-sm leading-none font-bold tracking-wider">
                 KIDS POINTS
@@ -380,9 +376,9 @@ export function App() {
             </div>
           </button>
 
-          {/* Segmented Tabs */}
+          {/* Desktop Segmented Tabs */}
           {!kioskMode && (
-            <nav className="order-3 flex w-full items-center rounded-xl bg-[var(--surface-subtle)] p-1 sm:order-2 sm:w-auto">
+            <nav className="hidden items-center rounded-xl bg-[var(--surface-subtle)] p-1 sm:flex">
               {(
                 [
                   { id: 'dashboard', label: 'ホーム', icon: 'home' },
@@ -399,7 +395,7 @@ export function App() {
                       setSelectedKidId(null);
                       setActiveTab(tab.id);
                     }}
-                    className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold transition sm:flex-initial ${
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold transition ${
                       active
                         ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
                         : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -414,7 +410,7 @@ export function App() {
           )}
 
           {/* Utility Actions */}
-          <div className="order-2 flex items-center gap-1.5 sm:order-3">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSoundEnabled((v) => !v)}
@@ -706,6 +702,42 @@ export function App() {
           )
         ) : null}
       </main>
+
+      {/* Native iOS-style Mobile Bottom Tab Bar */}
+      {!kioskMode && (
+        <nav
+          aria-label="メインナビゲーション"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
+        >
+          <div className="grid grid-cols-3">
+            {(
+              [
+                { id: 'dashboard', label: 'ホーム', icon: 'home' },
+                { id: 'shop', label: 'ごほうび', icon: 'gift' },
+                { id: 'admin', label: '設定', icon: 'settings' },
+              ] as const
+            ).map((tab) => {
+              const active = activeTab === tab.id && !selectedKidId;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedKidId(null);
+                    setActiveTab(tab.id);
+                  }}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+                    active ? 'text-[var(--text)]' : 'text-[var(--text-faint)]'
+                  }`}
+                >
+                  <MinimalIcon name={tab.icon} size={20} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

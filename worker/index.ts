@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { parseLegacySheetsCsv } from '../shared/csv';
 import type { AuthStatusResponse, CsvImportRow, KidColor } from '../shared/types';
@@ -199,20 +199,21 @@ app.patch('/api/kids/:id/appearance', async (c) => {
 });
 
 // ========================
-// Point Recording Endpoint (iPhone NFC Shortcuts Compatible + Admin Web UI)
+// Point Recording Endpoint (Shared + Per-Member /api/points/:tag)
 // ========================
-app.get('/api/points', async (c) => {
+async function handlePointsGet(c: Context<{ Bindings: Env }>, pathTag?: string) {
   const authorized = (await isAdminAuthenticated(c)) || isApiKeyAuthorized(c);
   return c.json({
     status: 'ready',
     authorized,
+    tag: pathTag ?? null,
     message: authorized
-      ? '接続OK！このURLに iPhone ショートカットから「方法: POST」で送信してください。'
+      ? `接続OK！${pathTag ? `(${pathTag} 専用) ` : ''}iPhone ショートカットから「方法: POST」で送信してください。`
       : 'エンドポイントは稼働中です（正しい apiKey または X-API-Key を付けて POST で送信してください）。',
   });
-});
+}
 
-app.post('/api/points', async (c) => {
+async function handlePointsPost(c: Context<{ Bindings: Env }>, pathTag?: string) {
   try {
     const rawText = await c.req.text();
     const payload = parseShortcutPayload(rawText, c.req.header('content-type') || '');
@@ -228,13 +229,27 @@ app.post('/api/points', async (c) => {
       );
     }
 
+    const decodedPathTag = pathTag ? decodeURIComponent(pathTag).trim() : undefined;
     const kidId = typeof payload.kidId === 'string' ? payload.kidId.trim() : undefined;
-    const nfcId = typeof payload.nfcId === 'string' ? payload.nfcId.trim() : undefined;
-    const tagName = typeof payload.tagName === 'string' ? payload.tagName.trim() : undefined;
-    const note = typeof payload.note === 'string' ? payload.note.trim() : typeof payload.activity === 'string' ? payload.activity.trim() : '';
+    const nfcId =
+      (typeof payload.nfcId === 'string' && payload.nfcId.trim()) ||
+      decodedPathTag ||
+      undefined;
+    const tagName =
+      (typeof payload.tagName === 'string' && payload.tagName.trim()) ||
+      decodedPathTag ||
+      undefined;
+    const note =
+      typeof payload.note === 'string'
+        ? payload.note.trim()
+        : typeof payload.activity === 'string'
+          ? payload.activity.trim()
+          : '';
     const source = typeof payload.source === 'string' ? payload.source.trim() : isAdmin && !nfcId ? 'web' : 'nfc';
 
-    const parsedPoints = Number.parseInt(String(payload.points ?? '1'), 10);
+    const queryPoints = c.req.query('points');
+    const rawPoints = payload.points !== undefined ? payload.points : queryPoints ?? '1';
+    const parsedPoints = Number.parseInt(String(rawPoints), 10);
     const points = Number.isNaN(parsedPoints) ? 1 : parsedPoints;
     if (points === 0 || points < -1000 || points > 1000) {
       return c.json({ status: 'error', message: 'ポイント数は -1000〜1000 の0以外の整数を指定してください' }, 400);
@@ -274,7 +289,12 @@ app.post('/api/points', async (c) => {
     const message = err instanceof Error ? err.message : 'ポイント記録に失敗しました';
     return c.json({ status: 'error', message }, 400);
   }
-});
+}
+
+app.get('/api/points', (c) => handlePointsGet(c));
+app.get('/api/points/:tag', (c) => handlePointsGet(c, c.req.param('tag')));
+app.post('/api/points', (c) => handlePointsPost(c));
+app.post('/api/points/:tag', (c) => handlePointsPost(c, c.req.param('tag')));
 
 // ========================
 // Undo & Reward Redemption (Admin-protected)

@@ -571,7 +571,10 @@ export function MinimalIcon({
     | 'gift'
     | 'settings'
     | 'sparkles'
-    | 'camera';
+    | 'camera'
+    | 'nfc'
+    | 'coin'
+    | 'pencil';
   size?: number;
 }) {
   const p = {
@@ -586,6 +589,27 @@ export function MinimalIcon({
   };
 
   switch (name) {
+    case 'nfc':
+      return (
+        <svg {...p}>
+          <path d="M6 8.5a6.5 6.5 0 0 1 0 7" />
+          <path d="M10 6a10 10 0 0 1 0 12" />
+          <path d="M14 3.5a13.5 13.5 0 0 1 0 17" />
+        </svg>
+      );
+    case 'coin':
+      return (
+        <svg {...p}>
+          <circle cx="12" cy="12" r="8.5" fill="currentColor" fillOpacity="0.18" />
+          <path d="M12 7.5v9M9.5 10.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.5-2.5 1.5-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" />
+        </svg>
+      );
+    case 'pencil':
+      return (
+        <svg {...p}>
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+      );
     case 'home':
       return (
         <svg {...p}>
